@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0618">
-<meta name="description" content="Đèn Lồng Cuối Cùng — chiến dịch hành động 3D qua Phố Hội, Rừng Trúc và Hoàng Thành trên mây. Cùng Thánh Gióng bảo vệ các ngọn đèn thiêng.">
+<meta name="description" content="Đèn Lồng Cuối Cùng — chiến dịch hành động 3D qua năm miền đất: Phố Hội, Rừng Trúc, Hoàng Thành, Sài Gòn và sông Mê Kông. Cùng Thánh Gióng bảo vệ những ngọn đèn thiêng.">
 <title>Đèn Lồng Cuối Cùng · Huyền Thoại Phố Hội</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,6 +41,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05030d;font-family:
 #mm{display:block;width:124px;height:124px;border-radius:8px}
 #meta{font-size:11px;margin-top:4px;font-weight:600;opacity:.9}
 #meta b{color:#ffcf6b}
+#difficulty{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:5px;font-size:9px;letter-spacing:.1em;color:#ffcf6b}
+#difficulty b{display:flex;align-items:center;gap:2px}
+.difficulty-star{display:block;width:10px;height:10px;background:rgba(255,255,255,.22);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 94%,50% 72%,21% 94%,32% 57%,2% 35%,39% 35%)}
+.difficulty-star.is-on{background:#ffcf6b;filter:drop-shadow(0 0 4px rgba(255,207,107,.7))}
+#difficulty small{font-size:9px;color:#fff;opacity:.72;letter-spacing:0}
+.hp-label{display:flex;justify-content:space-between;gap:6px;font-size:9px;line-height:1.2;opacity:.82;margin-top:2px;font-variant-numeric:tabular-nums}
+.hc.on .hp-label{color:#ffcf6b}
+.hc .bar{height:5px}
 #chan{position:absolute;left:50%;top:62%;transform:translateX(-50%);width:min(320px,82vw);padding:10px 14px;display:none;text-align:center;border-color:rgba(255,207,107,.55);box-shadow:0 10px 36px rgba(0,0,0,.42),0 0 28px rgba(255,183,84,.14)}
 #chan .t{font-size:12px;font-weight:800;color:#ffcf6b;margin-bottom:5px}
 #chan .bar{height:8px}
@@ -93,6 +101,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05030d;font-family:
   #mmw{top:64px}
   #mm{width:104px;height:104px}
   .hc{width:142px;padding:5px 7px}
+  #title{display:none}
   #boss .bar{width:72vw}
 }
 </style>
@@ -105,7 +114,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05030d;font-family:
   <div id="xpw"><div id="xp"></div></div>
   <div id="team"></div>
   <div id="obj" class="panel"><div id="objT">Chương 1</div><div id="objD">Thắp đèn</div><div id="regionTag">Phố Hội · Đêm Rằm</div><div id="boss"><div class="bar"><i id="bossHp"></i></div></div></div>
-  <div id="mmw" class="panel"><canvas id="mm" width="248" height="248" aria-label="Bản đồ nhỏ"></canvas><div id="meta">Cấp <b id="lvT">1</b> · Chương <b id="ngT">1</b> · Hạ <b id="kT">0</b></div></div>
+  <div id="mmw" class="panel"><canvas id="mm" width="248" height="248" aria-label="Bản đồ nhỏ"></canvas><div id="meta">Cấp <b id="lvT">1</b> · Chương <b id="ngT">1</b> · Hạ <b id="kT">0</b></div><div id="difficulty" aria-label="Độ khó chương"><span>ĐỘ KHÓ</span><b id="stars">★☆☆☆☆</b><small id="diffValue">x1.0</small></div></div>
   <div id="chan" class="panel" role="status" aria-live="off"><div class="t" id="chanT">Vào vòng sáng để thắp đèn</div><div class="bar"><i id="chanB"></i></div></div>
   <div id="joyB" class="ctl"><div id="joyK"></div></div>
   <button type="button" id="s1" class="btn ctl" aria-label="Kỹ năng 1"><div class="cd"></div><div class="lb"><span class="nm"></span><span class="k">Q</span></div><div class="cs"></div></button>
@@ -198,8 +207,10 @@ const CHAPTERS = [
   { name: 'Chương I · Phố Hội Mất Trăng', region: 'Phố Hội · Đêm Rằm', boss: 'Hắc Nguyệt Vương', palette: { ground: 0x22301d, road: 0x4a4038, water: 0x1b3d6c, plaza: 0x5b5248, wall: 0xd9a63e, roof: 0x7a2a1c, foliage: 0x245a30, dark: 0x0a0618, light: 0x1b2246 } },
   { name: 'Chương II · Rừng Thiêng Thức Giấc', region: 'Rừng Trúc Ngàn Năm', boss: 'Bạch Cốt Nương', palette: { ground: 0x172c27, road: 0x344c3e, water: 0x174d58, plaza: 0x315246, wall: 0x80916b, roof: 0x314c3e, foliage: 0x39724b, dark: 0x061916, light: 0x163b35 } },
   { name: 'Chương III · Thành Trăng Vỡ', region: 'Hoàng Thành Trên Mây', boss: 'Long Quân Hắc Ảnh', palette: { ground: 0x25263d, road: 0x51506b, water: 0x263c68, plaza: 0x62627d, wall: 0xa9a7bd, roof: 0x555070, foliage: 0x526b70, dark: 0x100c28, light: 0x343365 } },
+  { name: 'Chương IV · Sài Gòn Thức Tỉnh', region: 'Sài Gòn · Đêm Thành Phố', boss: 'Hắc Long Bến Thành', palette: { ground: 0x202a35, road: 0x414a55, water: 0x174b63, plaza: 0x53515a, wall: 0x768c9c, roof: 0x33404e, foliage: 0x3e725b, dark: 0x081522, light: 0x173b51 } },
+  { name: 'Chương V · Sông Mê Kông Huyền Bí', region: 'Miền Tây · Sông Nước Mênh Mang', boss: 'Mãng Xà U Minh', palette: { ground: 0x1b3028, road: 0x3b5345, water: 0x145b58, plaza: 0x355c4c, wall: 0x70856b, roof: 0x46513b, foliage: 0x47815c, dark: 0x061c1a, light: 0x19443c } },
 ];
-const chapterIndex = () => Math.min(2, Math.max(0, S.ng - 1));
+const chapterIndex = () => Math.min(CHAPTERS.length - 1, Math.max(0, S.ng - 1));
 const chapter = () => CHAPTERS[chapterIndex()];
 const RIVER = { z0: 26, z1: 32 };
 const BRIDGES = [-24, 20];
@@ -214,6 +225,8 @@ const CHAPTER_LANTERNS = [
   ['Đèn Hồ Sen', 'Đèn Chợ Đêm', 'Đèn Đình Làng', 'Đèn Chùa Cầu', 'Đèn Cây Đa'],
   ['Đèn Suối Mơ', 'Đèn Trúc Vọng', 'Đèn Miếu Mẹ Rừng', 'Đèn Thác Bạc', 'Đèn Gốc Đa Tổ'],
   ['Đèn Cổng Mây', 'Đèn Vọng Nguyệt', 'Đèn Điện Rồng', 'Đèn Hồ Thiên', 'Đèn Tâm Thành'],
+  ['Đèn Chợ Bến Thành', 'Đèn Nhà thờ Đức Bà', 'Đèn Bưu Điện', 'Đèn Bến Bạch Đằng', 'Đèn Landmark 81'],
+  ['Đèn Cồn Sơn', 'Đèn Chợ Nổi', 'Đèn Rừng Tràm', 'Đèn Bến Ninh Kiều', 'Đèn Mũi Cà Mau'],
 ];
 const CHAPTER_LINES = [
   [
@@ -236,6 +249,20 @@ const CHAPTER_LINES = [
     [['sontinh', 'Không thể chữa lành một lời thề bằng cách đập vỡ nó. Chúng ta phải trả lại cho ông quyền được lựa chọn.']],
     [['giong', 'Ta sẽ không kết thúc trận này bằng cơn giận. Ta sẽ đưa ánh sáng đến gần ông hơn.']],
     [['boss', 'Ta chỉ muốn không ai phải chịu đau thêm nữa...'], ['giong', 'Vậy hãy để mọi người cùng gánh lấy nỗi đau ấy. Trăng không thuộc về riêng một người.'], ['ong', 'Năm ngọn đèn nối thành một dải sáng. Hắc Nguyệt đã buông tay — và lần đầu tiên, ông nhìn thấy bình minh.']],
+  ],
+  [
+    [['ong', 'Sài Gòn rực sáng nhưng một cơn bão bóng tối đang nuốt dần những con phố. Năm ngọn đèn quanh Bến Thành sẽ gọi lại bình minh.'], ['giong', 'Giữa dòng người đông đúc, ta sẽ chiến đấu để bảo vệ từng mái nhà.']],
+    [['nothan', 'Mái vòm Bưu Điện rung lên. Bóng ma đang bám theo những chuyến xe đêm — đừng để chúng áp sát.']],
+    [['sontinh', 'Từ bờ Bạch Đằng, ta thấy ánh đèn Landmark 81 chớp tắt. Hắc Long đang ẩn mình giữa những tầng mây.']],
+    [['giong', 'Thành phố này không ngủ. Mỗi ô cửa sáng là một lời nhắc rằng chúng ta không được bỏ cuộc.']],
+    [['boss', 'Ánh đèn nào cũng sẽ tắt dưới đôi cánh của ta!'], ['ong', 'Sài Gòn đã giữ được nhịp tim. Phía nam, con nước Mê Kông đang dâng bất thường...']],
+  ],
+  [
+    [['ong', 'Nước đen tràn qua những vườn dừa nước. Người dân miền Tây giữ đèn trên xuồng, chờ một con nước bình yên.'], ['giong', 'Ta đã vượt qua phố thị. Giờ ta sẽ cùng bà con bảo vệ dòng sông.']],
+    [['sontinh', 'Rừng tràm đang thở ra sương độc. Có một linh hồn dưới mặt nước điều khiển đàn quái vật.']],
+    [['nothan', 'Chợ nổi đã im tiếng gọi nhau. Hãy thắp đèn ở bến trước khi dòng xoáy cuốn mất lối về.']],
+    [['ong', 'Mỗi nhánh sông đều dẫn về một mái nhà. Đừng để Mãng Xà biến dòng nước thành xiềng xích.']],
+    [['boss', 'Cả vùng đất này sẽ chìm xuống cùng ta!'], ['giong', 'Không ai phải chống chọi một mình. Bà con cùng thắp sáng dòng sông!'], ['ong', 'Năm ngọn đèn đã nối liền miền Tây. Nước rút, tiếng chèo lại vang lên trên sông.']],
   ],
 ];
 
@@ -384,6 +411,44 @@ for (let i = 0; i < 8; i++) {
 }
 chapterLandmarks[2] = moonCitadel;
 
+const saigonDistrict = new THREE.Group(); saigonDistrict.visible = false; scene.add(saigonDistrict);
+const tower = (x, z, width, height, depth, bodyColor, lightColor, shape = 'box') => {
+  const block = new THREE.Group(); block.position.set(x, 0, z); saigonDistrict.add(block);
+  const body = part(shape === 'cylinder' ? G.cyl : G.box, lam(bodyColor), width, height, depth, 0, height / 2, 0, block);
+  if (shape === 'cylinder') body.scale.set(width, height, depth);
+  for (let y = 3; y < height - 1; y += 3) {
+    const band = part(G.box, lam(lightColor, lightColor), width * 1.015, 0.13, depth * 1.015, 0, y, 0, block, false);
+    band.material.transparent = true; band.material.opacity = 0.7;
+  }
+  return block;
+};
+// A compact skyline silhouette keeps the playable lanes clear while making the city map legible.
+tower(48, -49, 8, 31, 8, 0x36556a, 0x47d9e8);
+tower(48, -49, 3.3, 22, 3.3, 0x6ad4de, 0xd8ffff, 'cylinder');
+const spire = part(G.cone, lam(0x8deaff, 0x56c8ff), 1.2, 7, 1.2, 48, 50, -49, saigonDistrict); spire.position.y = 34;
+tower(-49, -50, 11, 16, 10, 0x47566a, 0xffc56e);
+const heliport = part(G.cyl, lam(0x87929b), 10, 0.6, 10, -49, 16.4, -50, saigonDistrict);
+const heliRing = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.16, 8, 32), basic(0xffcf6b)); heliRing.rotation.x = Math.PI / 2; heliRing.position.set(-49, 17, -50); saigonDistrict.add(heliRing);
+for (const [x, z] of [[-59, -35], [-32, -57], [30, -58], [60, -30], [-60, 34], [60, 36]]) tower(x, z, 7, 8 + srand() * 10, 7, 0x43505c, 0x68bdcf);
+for (const x of [-20, 0, 20]) {
+  const lampPost = part(G.cyl, lam(0x596875), 0.16, 4, 0.16, x, 2, 0, saigonDistrict);
+  part(G.sph, basic(0xffcf6b), 0.38, 0.25, 0.38, x, 4.1, 0, saigonDistrict, false);
+}
+chapterLandmarks[3] = saigonDistrict;
+
+const mekongDelta = new THREE.Group(); mekongDelta.visible = false; scene.add(mekongDelta);
+for (const [x, z, radius] of [[-48, -35, 15], [38, -48, 18], [-40, 38, 18], [46, 35, 15], [4, 53, 17]]) {
+  const waterPatch = new THREE.Mesh(new THREE.CircleGeometry(radius, 32), lam(0x14665f, 0x063d3b));
+  waterPatch.rotation.x = -Math.PI / 2; waterPatch.position.set(x, 0.06, z); mekongDelta.add(waterPatch);
+  for (let i = 0; i < 5; i++) {
+    const angle = i / 5 * TAU, px = x + Math.cos(angle) * radius * 0.74, pz = z + Math.sin(angle) * radius * 0.74;
+    const trunk = part(G.cyl, lam(0x694a2a), 0.14, 3.2, 0.14, px, 1.6, pz, mekongDelta);
+    trunk.rotation.z = -0.25;
+    part(G.cone, lam(0x47815c), 1.1, 1.5, 1.1, px + 0.55, 3.1, pz, mekongDelta);
+  }
+}
+chapterLandmarks[4] = mekongDelta;
+
 // Boundary walls
 const wallM = lam(0x4f4a44);
 for (const s of [-1, 1]) {
@@ -481,10 +546,18 @@ function redrawMinimapStatic() {
   c.fillStyle = color(p.roof); for (const bx of BRIDGES) c.fillRect(...toMM(bx - 3, RIVER.z0), 6 * mmScale, 6 * mmScale);
   if (chapterIndex() === 0) {
     c.fillStyle = color(p.wall); for (const [x, z, w, d] of houseRects) c.fillRect(...toMM(x, z), w * mmScale, d * mmScale);
-  } else if (chapterIndex() === 1) {
+  } else if (chapterIndex() === 1 || chapterIndex() === 4) {
     c.fillStyle = color(p.foliage); for (const [x, z] of treeSpots) { const [mx, my] = toMM(x, z); c.fillRect(mx - 1.5, my - 1.5, 3, 3); }
-  } else {
+    if (chapterIndex() === 4) {
+      c.fillStyle = color(p.water);
+      for (const [x, z, radius] of [[-48, -35, 15], [38, -48, 18], [-40, 38, 18], [46, 35, 15], [4, 53, 17]]) { const [mx, my] = toMM(x, z); c.beginPath(); c.arc(mx, my, radius * mmScale, 0, TAU); c.fill(); }
+    }
+  } else if (chapterIndex() === 2) {
     c.fillStyle = color(p.plaza); for (const [x, z] of [[-58, -58], [58, -58], [-58, 58], [58, 58]]) { const [mx, my] = toMM(x, z); c.fillRect(mx - 4, my - 4, 8, 8); }
+  } else if (chapterIndex() === 3) {
+    c.fillStyle = color(p.wall);
+    for (const [x, z, w, h] of [[-58, -58, 13, 12], [-38, -62, 10, 13], [-62, -28, 12, 14], [35, -63, 14, 10], [57, -45, 10, 14], [-62, 42, 12, 13], [55, 38, 14, 12]]) c.fillRect(...toMM(x, z), w * mmScale, h * mmScale);
+    c.fillStyle = '#ffcf6b'; const [bx, by] = toMM(48, -49); c.fillRect(bx - 3, by - 3, 6, 6);
   }
   c.fillStyle = color(p.plaza); c.beginPath(); c.arc(...toMM(0, 0), 13 * mmScale, 0, TAU); c.fill();
 }
@@ -520,11 +593,16 @@ function makeHero(id) {
     part(G.caps, armor, 0.42, 0.4, 0.42, 0, 1.28, 0, g);
     part(G.cyl, gold, 0.45, 0.1, 0.45, 0, 1.02, 0, g);
     part(G.box, lam(0xb3261e), 0.72, 1.1, 0.06, 0, 1.35, -0.42, g);
+    part(G.box, lam(0xd4a63a, 0x3a2800), 0.22, 0.42, 0.42, -0.48, 1.8, 0, g);
+    part(G.box, lam(0xd4a63a, 0x3a2800), 0.22, 0.42, 0.42, 0.48, 1.8, 0, g);
+    part(G.box, lam(0xe8c56b), 0.15, 0.7, 0.1, 0, 1.35, 0.46, g);
     part(G.sph, skin, 0.3, 0.3, 0.3, 0, 2.12, 0, g);
     part(G.cone, gold, 0.34, 0.5, 0.34, 0, 2.5, 0, g);
+    const plume = part(G.cone, lam(0xff6a32, 0x5c1600), 0.18, 0.65, 0.18, 0, 2.92, -0.03, g); plume.rotation.z = -0.18;
     const st = new THREE.Group(); st.position.set(0.58, 1.3, 0.25); st.rotation.x = 0.35;
     part(G.cyl, lam(0x6b6f78), 0.05, 2.4, 0.05, 0, 0, 0, st);
     part(G.ico, basic(0xff8a2a), 0.22, 0.34, 0.22, 0, 1.25, 0, st, false);
+    part(G.cone, lam(0xffcf6b, 0x6e3000), 0.16, 0.46, 0.16, 0, 2.5, 0, st, false);
     g.add(st);
   } else if (id === 'nothan') {
     addLegs(g, lam(0x1d3b3a));
@@ -572,10 +650,10 @@ const enemies = [], pshots = [], eshots = [], gems = [], parts = [], fx = [], sk
 // ================= HUD: team cards =================
 const cards = HERO_DEFS.map((d, i) => {
   const el = document.createElement('div'); el.className = 'hc panel';
-  el.innerHTML = `<div class="av" style="background:${d.color}">${d.ch}</div><div class="hi"><div class="hn">${d.name}</div><div class="hr">${d.role}</div><div class="bar"><i></i></div></div>`;
+  el.innerHTML = `<div class="av" style="background:${d.color}">${d.ch}</div><div class="hi"><div class="hn">${d.name}</div><div class="hr">${d.role}</div><div class="hp-label"><span>Máu</span><span class="hp-value">${d.hp}/${d.hp}</span></div><div class="bar"><i></i></div></div>`;
   el.addEventListener('pointerdown', e => { e.stopPropagation(); if (S.mode === 'play') switchHero(i, false); });
   $('team').appendChild(el);
-  return { el, bar: el.querySelector('.bar>i') };
+  return { el, bar: el.querySelector('.bar>i'), hp: el.querySelector('.hp-value') };
 });
 
 // ================= FX helpers =================
@@ -648,6 +726,8 @@ const EN = {
   fox: { hp: 76, speed: 8.1, r: 0.72, dmg: 15, xp: 3, h: 2.1, col: 0xff9d47 },
   archer: { hp: 58, speed: 3.8, r: 0.64, dmg: 13, xp: 3, h: 2.8, col: 0x83d8d0 },
   sentinel: { hp: 390, speed: 2.7, r: 1.25, dmg: 26, xp: 8, h: 3.8, col: 0x9c9bb8 },
+  fireknight: { hp: 560, speed: 3.2, r: 1.12, dmg: 30, xp: 12, h: 4.2, col: 0xff743e },
+  riverwitch: { hp: 480, speed: 4.1, r: 0.92, dmg: 25, xp: 11, h: 3.7, col: 0x42d3c2 },
 };
 function makeEnemyModel(type) {
   const g = new THREE.Group(); let mat, em;
@@ -704,6 +784,21 @@ function makeEnemyModel(type) {
     part(G.caps, mat, 1.05, 0.76, 0.9, 0, 1.8, 0, g);
     part(G.box, lam(0x9c9bb8), 1.35, 0.55, 0.3, 0, 1.8, 0.58, g);
     for (const s of [-1, 1]) { part(G.sph, basic(0xb9d5ff), 0.14, 0.16, 0.12, 0.3 * s, 1.95, 0.76, g, false); const horn = part(G.cone, mat, 0.18, 0.75, 0.18, 0.65 * s, 2.75, 0, g); horn.rotation.z = -0.5 * s; }
+  } else if (type === 'fireknight') {
+    em = 0x541308; mat = new THREE.MeshLambertMaterial({ color: 0x653126, emissive: em });
+    part(G.caps, mat, 0.68, 0.9, 0.62, 0, 1.7, 0, g);
+    part(G.box, lam(0xe2a347, 0x5d2808), 1.35, 0.22, 0.92, 0, 2.15, 0, g);
+    part(G.sph, lam(0x3c2527), 0.42, 0.43, 0.4, 0, 2.55, 0.08, g);
+    for (const s of [-1, 1]) { const horn = part(G.cone, lam(0xff9351, 0x8a2a0c), 0.2, 0.95, 0.2, 0.32 * s, 3.15, 0, g); horn.rotation.z = -0.48 * s; }
+    const blade = part(G.box, lam(0xffa657, 0xa7380d), 0.13, 0.16, 1.9, 0.85, 1.55, 0.35, g); blade.rotation.x = -0.35;
+    part(G.cone, lam(0x9a3324), 0.48, 1.2, 0.48, 0, 0.7, -0.5, g).rotation.x = Math.PI;
+  } else if (type === 'riverwitch') {
+    em = 0x063c43; mat = new THREE.MeshLambertMaterial({ color: 0x1d827a, emissive: em });
+    part(G.sph, mat, 0.62, 0.85, 0.5, 0, 1.8, 0, g, false);
+    part(G.cone, lam(0x5ad8c5), 0.34, 1.3, 0.34, 0, 2.75, 0, g);
+    for (const s of [-1, 1]) { const fin = part(G.cone, lam(0x50cbbb), 0.24, 1.1, 0.2, 0.72 * s, 1.65, 0, g); fin.rotation.z = -0.9 * s; part(G.sph, basic(0xc7fff2), 0.1, 0.1, 0.1, 0.2 * s, 1.95, 0.42, g, false); }
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.08, 7, 24), basic(0x63f2dc)); halo.rotation.x = Math.PI / 2; halo.position.y = 1.4; g.add(halo);
+    for (let i = 0; i < 3; i++) part(G.ico, basic(0x83fff0), 0.17, 0.24, 0.17, Math.cos(i * TAU / 3) * 0.9, 0.8, Math.sin(i * TAU / 3) * 0.9, g, false);
   } else {
     const style = chapterIndex();
     em = style === 1 ? 0x47202e : style === 2 ? 0x173b4c : 0x220a40;
@@ -717,6 +812,23 @@ function makeEnemyModel(type) {
       for (let i = 0; i < 4; i++) { const body = part(G.caps, mat, 0.88 - i * 0.08, 1.0, 0.88 - i * 0.08, 0, 1.4 + i * 0.95, -i * 0.82, g); body.rotation.x = Math.PI / 2; }
       part(G.sph, mat, 0.92, 0.72, 1.05, 0, 5.5, 0.8, g);
       for (const s of [-1, 1]) { const horn = part(G.cone, lam(0xd6c583), 0.23, 1.25, 0.23, 0.48 * s, 6.45, 0.7, g); horn.rotation.z = -0.48 * s; part(G.sph, basic(0xb7f4ff), 0.18, 0.16, 0.12, 0.35 * s, 5.6, 1.65, g, false); }
+    } else if (style === 3) {
+      em = 0x581b28; mat.color.setHex(0x612c3b);
+      part(G.caps, mat, 1.35, 1.1, 1.15, 0, 2.1, 0, g);
+      part(G.sph, lam(0x8b4553), 0.95, 0.92, 0.85, 0, 4.15, 0.2, g);
+      for (const s of [-1, 1]) {
+        const wing = part(G.cone, lam(0x9c5360), 1.15, 4.8, 0.42, 2.1 * s, 3.5, -0.3, g); wing.rotation.z = -0.95 * s;
+        part(G.sph, basic(0xff536f), 0.18, 0.16, 0.12, 0.38 * s, 4.25, 0.95, g, false);
+      }
+      const crown = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.22, 8, 32), basic(0xffcf6b)); crown.position.y = 5.2; g.add(crown);
+      part(G.box, lam(0x2e2635), 0.16, 0.16, 3, 0, 3, 1.2, g);
+    } else if (style === 4) {
+      em = 0x073c39; mat.color.setHex(0x14645e);
+      for (let i = 0; i < 5; i++) { const coil = part(G.caps, mat, 0.9 - i * 0.08, 1.0, 0.9 - i * 0.08, Math.sin(i * 0.9) * 1.25, 1.4 + i * 0.58, -i * 1.0, g); coil.rotation.x = Math.PI / 2; }
+      part(G.sph, mat, 1.05, 0.86, 1.3, 0, 4.7, 0.9, g);
+      for (const s of [-1, 1]) { const fin = part(G.cone, lam(0x6ee2bc), 0.22, 1.3, 0.22, 0.65 * s, 5.6, 0.5, g); fin.rotation.z = -0.48 * s; part(G.sph, basic(0x9dfff0), 0.18, 0.14, 0.12, 0.38 * s, 4.8, 1.95, g, false); }
+      const pearl = part(G.sph, basic(0xffcf6b), 0.5, 0.5, 0.5, 0, 3.5, 0.8, g, false);
+      pearl.material.transparent = true; pearl.material.opacity = 0.85;
     } else {
       part(G.cone, mat, 2, 3.4, 2, 0, 1.7, 0, g);
       part(G.caps, mat, 1.3, 0.85, 1.3, 0, 3.4, 0, g);
@@ -728,12 +840,14 @@ function makeEnemyModel(type) {
   }
   return { g, mat, em };
 }
-const diffMult = () => (1 + 0.32 * S.lit) * (1 + 0.85 * (S.ng - 1));
+const diffMult = () => (1 + 0.18 * S.lit) * (1 + 0.32 * chapterIndex());
 function encounterType() {
   const r = Math.random(), stage = chapterIndex();
   if (stage === 0) return S.lit >= 3 && r < 0.14 ? 'brute' : S.lit >= 1 && r < 0.36 ? 'wisp' : 'ghost';
   if (stage === 1) return S.lit >= 2 && r < 0.12 ? 'sentinel' : r < 0.34 ? 'archer' : r < 0.62 ? 'fox' : r < 0.8 ? 'wisp' : 'ghost';
-  return S.lit >= 2 && r < 0.2 ? 'sentinel' : r < 0.42 ? 'archer' : r < 0.64 ? 'fox' : r < 0.82 ? 'wisp' : 'ghost';
+  if (stage === 2) return S.lit >= 3 && r < 0.2 ? 'fireknight' : S.lit >= 2 && r < 0.36 ? 'sentinel' : r < 0.58 ? 'archer' : r < 0.78 ? 'fox' : 'wisp';
+  if (stage === 3) return S.lit >= 2 && r < 0.22 ? 'fireknight' : r < 0.4 ? 'archer' : r < 0.63 ? 'riverwitch' : r < 0.82 ? 'fox' : 'ghost';
+  return S.lit >= 2 && r < 0.25 ? 'riverwitch' : r < 0.43 ? 'fireknight' : r < 0.66 ? 'sentinel' : r < 0.84 ? 'wisp' : 'ghost';
 }
 function spawnEnemy(type, x, z) {
   if (x === undefined) {
@@ -748,16 +862,17 @@ function spawnEnemy(type, x, z) {
   }
   const d = EN[type], { g, mat, em } = makeEnemyModel(type);
   g.position.set(x, 0, z); scene.add(g);
-  const hp = d.hp * diffMult();
-  enemies.push({ type, g, mat, em, hp, max: hp, r: d.r, speed: d.speed * (1 + 0.06 * (S.ng - 1)), dmg: d.dmg * (1 + 0.15 * S.lit) * (1 + 0.4 * (S.ng - 1)), xp: d.xp, h: d.h, col: d.col, atkT: rand(0.5, 1.5), stun: 0, kb: new V3(), flash: 0, ph: Math.random() * 10, orbT: 0, pounceT: 0, pounceDir: new V3(), dead: false });
+  const levelThreat = 1 + Math.min(0.65, Math.max(0, S.level - 1) * 0.025);
+  const hp = d.hp * diffMult() * levelThreat;
+  enemies.push({ type, g, mat, em, hp, max: hp, r: d.r, speed: d.speed * (1 + 0.06 * (S.ng - 1)), dmg: d.dmg * (1 + 0.15 * S.lit) * (1 + 0.4 * (S.ng - 1)) * levelThreat, xp: d.xp, h: d.h, col: d.col, atkT: rand(0.5, 1.5), stun: 0, kb: new V3(), flash: 0, ph: Math.random() * 10, orbT: 0, pounceT: 0, pounceDir: new V3(), dead: false });
   burst({ x, y: 1, z }, 0x6a2cff, 6, 4, 0.5, 0.15);
 }
 function spawnBoss() {
   const { g, mat, em } = makeEnemyModel('boss');
   g.position.set(0, 0, 0); scene.add(g);
   const stage = chapterIndex();
-  const hp = (stage === 0 ? 3600 : stage === 1 ? 4600 : 5400) * (1 + Math.min(0.65, 0.05 * (S.level - 1)));
-  const colors = [0xb04cff, 0xd77a9d, 0x54c9df];
+  const hp = [3600, 4600, 5400, 6800, 8200][stage] * (1 + Math.min(0.65, 0.05 * (S.level - 1)));
+  const colors = [0xb04cff, 0xd77a9d, 0x54c9df, 0xff657e, 0x54e0ca];
   const b = { type: 'boss', g, mat, em, hp, max: hp, r: 2.2, speed: 4.2 + stage * 0.25, dmg: 18 + stage * 3, xp: 60, h: 7.5, col: colors[stage], chapter: stage, atkT: 1, stun: 0, kb: new V3(), flash: 0, ph: 0, orbT: 0, dead: false, pt: 2.5, pi: 0, dashT: 0, dd: new V3() };
   enemies.push(b); S.boss = b; S.bossSpawned = true;
   $('bossHp').style.background = `linear-gradient(90deg, #${colors[stage].toString(16).padStart(6, '0')}, #ffcf6b)`;
@@ -963,6 +1078,8 @@ const CHAPTER_INTROS = [
   [['ong', 'Đêm Rằm, Hắc Nguyệt Vương nuốt mất ánh trăng. Năm ngọn đèn thiêng ở Phố Hội là con đường duy nhất dẫn ánh sáng trở về.'], ['giong', 'Ta là Thánh Gióng. Trước kia ta chỉ biết lao thẳng vào bóng tối — giờ ta sẽ học cách giữ mọi người an toàn.'], ['nothan', 'Ta sẽ yểm trợ từ xa. Đổi vai cho đúng lúc, và đừng để lũ quỷ tách đội hình.'], ['sontinh', 'Ánh đèn hồi máu cho người sống, thiêu đốt bóng ma. Theo cột sáng và cùng thắp từng ngọn.']],
   [['ong', 'Cánh cổng Rừng Trúc chỉ mở khi năm đèn Phố Hội cùng sáng. Nhưng một linh hồn đang khóa lối bằng rễ cây.'], ['giong', 'Ta sẽ không xem bà ấy là kẻ thù trước khi nghe câu chuyện của bà.']],
   [['nothan', 'Hoàng Thành trên mây không có đường quay lui. Hắc Nguyệt từng là người bảo vệ mặt trăng — ta tin ông vẫn còn nghe được chúng ta.'], ['giong', 'Lần này ta sẽ không chiến đấu để chứng minh mình mạnh. Ta sẽ chiến đấu để không ai phải gánh nỗi đau một mình.']],
+  [['ong', 'Một làn sương đen tràn qua Sài Gòn. Từ Chợ Bến Thành đến Landmark 81, mỗi ngọn đèn là một nhịp tim của thành phố.'], ['giong', 'Đường phố chật hẹp, nhưng chúng ta có cả thành phố đứng sau lưng.']],
+  [['ong', 'Từ Sài Gòn về miền Tây, dòng Mê Kông đang đổi màu. Người dân vẫn chèo xuồng mang đèn đi tìm nhau.'], ['sontinh', 'Giữa sông nước, quái vật sẽ tìm cách kéo ta khỏi bờ. Hãy phối hợp và giữ đội hình.']],
 ];
 let dlgQ = [], dlgDone = null, dlgText = '', dlgShown = 0;
 function say(lines, done) {
@@ -1000,9 +1117,9 @@ function onBossDead() {
   for (const e of enemies) if (!e.dead) { e.dead = true; scene.remove(e.g); burst({ x: e.g.position.x, y: 1, z: e.g.position.z }, 0xffcf6b, 6, 5, 0.5, 0.15); }
   for (let k = 0; k < 40; k++) addSkyLantern(rand(-40, 40), rand(-40, 40), rand(0, 20));
   updateWorldLight(true);
-  const ending = chapterIndex() === 2
-    ? [['boss', 'Ta nhớ rồi... ánh trăng không xua đi nỗi đau. Nó chỉ cho ta thấy ai đang ở bên cạnh.'], ['giong', 'Không ai phải canh giữ bóng tối một mình nữa. Cùng trở về thôi.'], ['ong', 'Ba miền đã nối lại lời thề. Người giữ đèn không còn là một chiến binh đơn độc — mà là cả một cộng đồng.']]
-    : [['boss', 'Ánh sáng này... ta đã quên mất nó có thể sưởi ấm.'], ['ong', chapterIndex() === 0 ? 'Bạch Cốt Nương đang gọi từ Rừng Trúc. Hành trình chưa dừng ở bờ sông.' : 'Lối lên Hoàng Thành đã mở. Trên đó, kẻ giữ trăng đang chờ một lời đáp.']];
+  const ending = chapterIndex() === CHAPTERS.length - 1
+    ? [['boss', 'Ta nhớ rồi... dòng sông chỉ bình yên khi mọi người cùng gìn giữ nó.'], ['giong', 'Từ Phố Hội đến miền Tây, chúng ta đã đi qua năm miền đất bằng lòng can đảm.'], ['ong', 'Năm ngọn đèn trên mỗi miền đã sáng. Hành trình khép lại, nhưng những câu chuyện vẫn còn được kể.']]
+    : [['boss', 'Ánh sáng này... ta đã quên mất nó có thể sưởi ấm.'], ['ong', `Ánh đèn đã mở lối đến ${CHAPTERS[chapterIndex() + 1].region}. Hành trình vẫn còn tiếp tục.`]];
   say(ending, () => showEnd(true));
 }
 
@@ -1019,12 +1136,12 @@ function applyChapterTheme() {
   for (const mat of mapMats.foliage) mat.color.setHex(p.foliage);
   chapterLandmarks.forEach((landmark, i) => { if (landmark) landmark.visible = i === chapterIndex(); });
   houseGroups.forEach(group => { group.visible = chapterIndex() === 0; });
-  treeGroups.forEach(group => { group.visible = chapterIndex() !== 2; });
+  treeGroups.forEach(group => { group.visible = chapterIndex() !== 2 && chapterIndex() !== 3; });
   houseColliders.forEach(collider => { collider.disabled = chapterIndex() !== 0; });
-  treeColliders.forEach(collider => { collider.disabled = chapterIndex() === 2; });
+  treeColliders.forEach(collider => { collider.disabled = chapterIndex() === 2 || chapterIndex() === 3; });
   LANTERNS.forEach((lantern, i) => { lantern.name = CHAPTER_LANTERNS[chapterIndex()][i]; });
   SPK.boss.name = chapter().boss;
-  SPK.boss.color = ['#b04cff', '#d77a9d', '#54c9df'][chapterIndex()];
+  SPK.boss.color = ['#b04cff', '#d77a9d', '#54c9df', '#ff657e', '#54e0ca'][chapterIndex()];
   redrawMinimapStatic();
 }
 function updateWorldLight(full = false) {
@@ -1036,7 +1153,7 @@ function updateWorldLight(full = false) {
   const p = chapter().palette;
   scene.fog.color.setHex(p.dark).lerp(new THREE.Color(p.light), Math.min(1, k)); scene.background.copy(scene.fog.color);
   scene.fog.density = 0.017 - 0.006 * Math.min(1, k);
-  brazier.color.setHex(k >= 1 ? 0xffcf6b : chapterIndex() === 1 ? 0x63d9a5 : chapterIndex() === 2 ? 0x54c9df : 0xb05cff);
+  brazier.color.setHex(k >= 1 ? 0xffcf6b : [0xb05cff, 0x63d9a5, 0x54c9df, 0xff657e, 0x54e0ca][chapterIndex()]);
 }
 function addSkyLantern(x, z, y) {
   if (skyLanterns.length > 80) { const o = skyLanterns.shift(); scene.remove(o.m); }
@@ -1092,11 +1209,15 @@ function updSkillLabels() { const d = activeHero().def; btnEls[0].nm.textContent
 let lastObj = '';
 function setCd(b, v, max) { b.cd.style.height = (v > 0 ? v / max * 100 : 0) + '%'; b.cs.textContent = v > 0 ? Math.ceil(v) : ''; }
 function updHUD() {
-  team.heroes.forEach((h, i) => { const c = cards[i]; c.el.classList.toggle('on', i === team.active); c.el.classList.toggle('dead', h.dead); c.bar.style.width = (h.hp / h.max * 100) + '%'; });
+  team.heroes.forEach((h, i) => { const c = cards[i]; c.el.classList.toggle('on', i === team.active); c.el.classList.toggle('dead', h.dead); c.bar.style.width = (h.hp / h.max * 100) + '%'; c.hp.textContent = `${Math.ceil(h.hp)}/${h.max}`; });
   const H = activeHero();
   setCd(btnEls[0], H.cd1, H.def.s1.cd * S.mods.cd); setCd(btnEls[1], H.cd2, H.def.s2.cd * S.mods.cd); setCd(btnEls[2], team.swapCd, 5 * S.mods.cd);
   $('xp').style.width = Math.min(100, S.xp / S.xpNeed * 100) + '%';
   $('lvT').textContent = S.level; $('ngT').textContent = S.ng; $('kT').textContent = S.kills;
+  const difficultyStars = Math.min(5, chapterIndex() + 1 + Math.floor(S.lit / 2));
+  $('stars').innerHTML = Array.from({ length: 5 }, (_, i) => `<i class="difficulty-star${i < difficultyStars ? ' is-on' : ''}"></i>`).join('');
+  $('stars').setAttribute('aria-label', `Độ khó ${difficultyStars} trên 5 sao`);
+  $('diffValue').textContent = `x${diffMult().toFixed(1)}`;
   let t, d;
   if (S.boss) { t = `Đối đầu · ${chapter().boss}`; d = 'Khiên bóng tối đang vỡ'; $('bossHp').style.width = Math.max(0, S.boss.hp / S.boss.max * 100) + '%'; }
   else if (S.target < 5) { const L = LANTERNS[S.target]; t = `${chapter().name} · ${S.lit}/5`; d = `Thắp ${L.name} — ${Math.round(Math.hypot(L.x - team.pos.x, L.z - team.pos.z))}m`; }
@@ -1356,7 +1477,7 @@ function updBoss(e, dt, dx, dz, d) {
     const pat = e.pi++ % (e.chapter === 0 ? 4 : 5); e.pt = ph2 ? 1.9 : 2.8;
     if (pat === 0) { const n = ph2 ? 24 : 16, off = Math.random(); for (let k = 0; k < n; k++) enemyShot(p.x, p.z, off + k / n * TAU, 10 + e.chapter, 12 + e.chapter * 2, e.col, 0.5); ringFx(p, 5, e.col, 0.4); }
     else if (pat === 1) { const base = Math.atan2(dx, dz); for (let k = -3; k <= 3; k++) enemyShot(p.x, p.z, base + k * 0.13, 17, 12 + e.chapter * 2, e.col, 0.42); if (ph2) setTimeout(() => { if (!e.dead && S.mode === 'play') for (let k = -4; k <= 4; k++) enemyShot(e.g.position.x, e.g.position.z, Math.atan2(team.pos.x - e.g.position.x, team.pos.z - e.g.position.z) + k * 0.1, 19, 12 + e.chapter * 2, e.col, 0.42); }, 450); }
-    else if (pat === 2) { for (let k = 0; k < (ph2 ? 5 : 3); k++) { const a = Math.random() * TAU, type = e.chapter === 0 ? (ph2 && k === 0 ? 'brute' : 'ghost') : e.chapter === 1 ? (k === 0 ? 'sentinel' : 'fox') : (k === 0 ? 'archer' : 'fox'); spawnEnemy(type, p.x + Math.cos(a) * 4, p.z + Math.sin(a) * 4); } }
+    else if (pat === 2) { for (let k = 0; k < (ph2 ? 5 : 3); k++) { const a = Math.random() * TAU, type = e.chapter === 0 ? (ph2 && k === 0 ? 'brute' : 'ghost') : e.chapter === 1 ? (k === 0 ? 'sentinel' : 'fox') : e.chapter === 2 ? (k === 0 ? 'fireknight' : 'archer') : e.chapter === 3 ? (k === 0 ? 'riverwitch' : 'fireknight') : (k === 0 ? 'riverwitch' : 'sentinel'); spawnEnemy(type, p.x + Math.cos(a) * 4, p.z + Math.sin(a) * 4); } }
     else if (pat === 3) { e.dashT = 0.6; e.dd.set(dx / d, 0, dz / d); ringFx(p, 4, e.col, 0.4); }
     else if (e.chapter === 1) { for (let k = -2; k <= 2; k++) { const x = team.pos.x + k * 2.2, z = team.pos.z + (k % 2 ? 2 : -2), delay = 0.12 * Math.abs(k); spikeFx(x, z, delay); setTimeout(() => { if (!e.dead && S.boss === e && S.mode === 'play' && Math.hypot(team.pos.x - x, team.pos.z - z) < 1.4) hurtPlayer(15); }, (0.28 + delay) * 1000); } ringFx(team.pos, 7, e.col, 0.55); }
     else { const base = Math.atan2(dx, dz); for (let k = -5; k <= 5; k++) enemyShot(p.x, p.z, base + k * 0.11, 20, 16, e.col, 0.38); ringFx(p, 7, e.col, 0.5); }
