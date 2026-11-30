@@ -56,11 +56,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05030d;font-family:
 #bag{width:52px;height:52px;left:40px;bottom:184px;border-color:rgba(102,224,255,.72);background:radial-gradient(circle at 40% 30%,rgba(28,108,137,.95),rgba(10,36,56,.96))}
 #gearOv{z-index:35}
 #gearOv h2{margin-bottom:4px}
-#gearSummary{margin:4px 0 12px;color:#ffcf6b;font-size:12px}
+  #gearSummary{margin:4px 0 12px;color:#ffcf6b;font-size:12px}
+  .gear-set-summary{margin-top:5px;color:#d7c9a8;font-size:11px;line-height:1.6}
+  .gear-set-line{margin-top:3px}
 #gearGrid{display:grid;grid-template-columns:repeat(3,minmax(150px,210px));gap:10px;width:min(700px,94vw);max-height:58vh;overflow:auto}
 .gear-slot{padding:12px;text-align:left;background:linear-gradient(145deg,rgba(41,34,65,.96),rgba(15,14,31,.96));border:1px solid rgba(255,207,107,.28);border-radius:12px}
 .gear-slot h3{font-size:12px;color:#ffcf6b;margin-bottom:8px}
-.gear-item{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;padding:8px;margin:4px 0;color:#f5ecd7;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;font:inherit;text-align:left;cursor:pointer}
+  .gear-item{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;padding:8px;margin:4px 0;color:#f5ecd7;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;font:inherit;text-align:left;cursor:pointer}
+  .gear-item.gear-q2{border-color:rgba(155,231,255,.58)}
+  .gear-item.gear-q3{border-color:rgba(255,207,107,.82);background:rgba(255,207,107,.1)}
 .gear-item:hover,.gear-item:focus-visible{border-color:#ffcf6b;outline:none}
 .gear-item small{display:block;opacity:.72;font-size:10px;margin-top:2px}
 .gear-item em{font-style:normal;font-size:9px;color:#ffcf6b;white-space:nowrap}
@@ -92,8 +96,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05030d;font-family:
 .btn:focus-visible,.card:focus-visible,.big-btn:focus-visible{outline:3px solid #fff2bd;outline-offset:3px}
 .btn:active{transform:scale(.94)}
 .btn .lb{position:relative;z-index:2;font-size:10px;font-weight:800;line-height:1.1;padding:0 6px}
-.btn .k{display:block;font-size:9px;opacity:.6;margin-top:2px}
-.btn .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.62);z-index:1}
+  .btn .k{display:block;font-size:9px;opacity:.6;margin-top:2px}
+  .btn .rank{position:absolute;top:3px;left:5px;z-index:4;font-size:8px;font-weight:800;color:#ffcf6b;letter-spacing:.02em}
+  .btn .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.62);z-index:1}
 .btn .cs{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:800;z-index:3;color:#fff}
 #hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:10px;opacity:.55;white-space:nowrap}
 #hurt{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,30,60,.55));opacity:0;transition:opacity .25s}
@@ -148,16 +153,16 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05030d;font-family:
   <div id="runmeta" class="panel"><div id="meta">Cấp <b id="lvT">1</b> · XP <span id="xpProgress">0 / 12</span><br>Chương <b id="ngT">1</b> · Hạ <b id="kT">0</b></div><div id="difficulty" aria-label="Độ khó chương"><span>ĐỘ KHÓ</span><b id="stars">★☆☆☆☆</b><small id="diffValue">x1.0</small></div></div>
   <div id="chan" class="panel" role="status" aria-live="off"><div class="t" id="chanT">Vào vòng sáng để thắp đèn</div><div class="bar"><i id="chanB"></i></div></div>
   <div id="joyB" class="ctl"><div id="joyK"></div></div>
-  <button type="button" id="s1" class="btn ctl" aria-label="Kỹ năng Q"><div class="cd"></div><div class="lb"><span class="nm"></span><span class="k">Q</span></div><div class="cs"></div></button>
-  <button type="button" id="s2" class="btn ctl" aria-label="Kỹ năng W"><div class="cd"></div><div class="lb"><span class="nm"></span><span class="k">W</span></div><div class="cs"></div></button>
-  <button type="button" id="s3" class="btn ctl" aria-label="Kỹ năng E"><div class="cd"></div><div class="lb"><span class="nm"></span><span class="k">E</span></div><div class="cs"></div></button>
-  <button type="button" id="s4" class="btn ctl" aria-label="Kỹ năng R"><div class="cd"></div><div class="lb"><span class="nm"></span><span class="k">R</span></div><div class="cs"></div></button>
+<button type="button" id="s1" class="btn ctl" aria-label="Kỹ năng Q"><div class="cd"></div><span class="rank"></span><div class="lb"><span class="nm"></span><span class="k">Q</span></div><div class="cs"></div></button>
+ <button type="button" id="s2" class="btn ctl" aria-label="Kỹ năng W"><div class="cd"></div><span class="rank"></span><div class="lb"><span class="nm"></span><span class="k">W</span></div><div class="cs"></div></button>
+ <button type="button" id="s3" class="btn ctl" aria-label="Kỹ năng E"><div class="cd"></div><span class="rank"></span><div class="lb"><span class="nm"></span><span class="k">E</span></div><div class="cs"></div></button>
+ <button type="button" id="s4" class="btn ctl" aria-label="Kỹ năng R"><div class="cd"></div><span class="rank"></span><div class="lb"><span class="nm"></span><span class="k">R</span></div><div class="cs"></div></button>
   <button type="button" id="sw" class="btn ctl" aria-label="Đổi vai bằng phím B"><div class="cd"></div><div class="lb"><span class="nm">ĐỔI VAI</span><span class="k">B</span></div><div class="cs"></div></button>
   <button type="button" id="bag" class="btn ctl" aria-label="Mở túi trang bị"><div class="lb"><span class="nm">ĐỒ</span><span class="k" id="shardCount">0 mảnh</span></div></button>
   <div id="hint" class="ctl">Di chuyển: mũi tên / IJKL · Kỹ năng: Q W E R · Đổi vai: B · Nhặt đồ: chạm vào chiến lợi phẩm</div>
   <div id="title"><div>Phố Hội · Đêm Rằm</div><h1>Đèn Lồng Cuối Cùng</h1></div>
   <div id="dlg" class="panel"><div class="av" id="dA">Đ</div><div style="flex:1"><div id="dN">Ông Đồ</div><div id="dT"></div><div id="dC">Chạm để tiếp tục</div></div></div>
-  <div id="lvl" class="ov"><h2>THĂNG CẤP!</h2><p>Chọn một phúc lành của Linh Thần</p><div id="cards"></div></div>
+  <div id="lvl" class="ov"><h2>THĂNG CẤP!</h2><p>Chọn nâng cấp toàn đội hoặc tinh thông chiêu thức đang dùng</p><div id="cards"></div></div>
   <div id="gearOv" class="ov" role="dialog" aria-modal="true" aria-labelledby="gearTitle"><h2 id="gearTitle">TÚI TRANG BỊ</h2><p>Quái tinh anh và trùm có thể rơi trang bị. Nhặt chiến lợi phẩm để mở khóa vật phẩm mới.</p><div id="gearSummary"></div><div id="gearGrid"></div><button type="button" class="big-btn" id="closeGear">Tiếp tục cuộc chơi</button></div>
   <div id="end" class="ov"><h2 id="eT">Kết thúc</h2><p id="eP"></p><div class="stats" id="eS"></div><button class="big-btn" id="eB">Chơi lại</button></div>
 </div>
@@ -690,24 +695,44 @@ const guide = new THREE.Group();
 scene.add(guide);
 
 // ================= STATE =================
-const S = { mode: 'dialog', t: 0, ng: 1, lit: 0, target: 0, channel: 0, kills: 0, level: 1, xp: 0, xpNeed: 12, mods: null, upLv: {}, boss: null, bossSpawned: false, spawnT: 1, auraT: 0, boltT: 0, nightTime: 0, won: false, inventory: [], equipped: { weapon: null, armor: null, charm: null }, shards: 0 };
+const S = { mode: 'dialog', t: 0, ng: 1, lit: 0, target: 0, channel: 0, kills: 0, level: 1, xp: 0, xpNeed: 12, mods: null, upLv: {}, skillRanks: { giong: [0, 0, 0, 0], nothan: [0, 0, 0, 0], sontinh: [0, 0, 0, 0] }, boss: null, bossSpawned: false, spawnT: 1, auraT: 0, boltT: 0, nightTime: 0, won: false, inventory: [], equipped: { weapon: null, armor: null, charm: null }, shards: 0 };
 const freshMods = () => ({ dmg: 1, rate: 1, speed: 1, cd: 1, skill: 1, proj: 0, killHeal: 0, orbs: 0, bolt: 0, hp: 0, magnet: 1 });
 S.mods = freshMods();
 
 const enemies = [], pshots = [], eshots = [], gems = [], gearDrops = [], parts = [], fx = [], skyLanterns = [], orbMeshes = [];
 const GEAR_POOL = [
-  { slot: 'weapon', name: 'Mũi Thương Sao Băng', stat: 'dmg', label: 'Sát thương' },
-  { slot: 'weapon', name: 'Nỏ Đồng Trấn Yểm', stat: 'dmg', label: 'Sát thương' },
-  { slot: 'armor', name: 'Giáp Vảy Rồng', stat: 'guard', label: 'Giảm sát thương' },
-  { slot: 'armor', name: 'Áo Giáp Sơn Tinh', stat: 'guard', label: 'Giảm sát thương' },
-  { slot: 'charm', name: 'Ngọc Hồi Sinh', stat: 'skill', label: 'Sức mạnh kỹ năng' },
-  { slot: 'charm', name: 'Bùa Trăng Phố Hội', stat: 'skill', label: 'Sức mạnh kỹ năng' },
+  { slot: 'weapon', name: 'Mũi Thương Sao Băng', stat: 'dmg', label: 'Sát thương', set: 'phohoi', setName: 'Phố Hội' },
+  { slot: 'weapon', name: 'Nỏ Đồng Kim Quy', stat: 'crit', label: 'Chí mạng', set: 'kimquy', setName: 'Kim Quy' },
+  { slot: 'weapon', name: 'Rìu Đá Núi Tản', stat: 'reach', label: 'Tầm đánh', set: 'sontinh', setName: 'Núi Tản' },
+  { slot: 'weapon', name: 'Kiếm Lửa Hội An', stat: 'rate', label: 'Tốc độ đánh', set: 'phohoi', setName: 'Phố Hội' },
+  { slot: 'armor', name: 'Giáp Vảy Giao Long', stat: 'guard', label: 'Giảm sát thương', set: 'kimquy', setName: 'Kim Quy' },
+  { slot: 'armor', name: 'Giáp Đá Sơn Tinh', stat: 'regen', label: 'Hồi máu đội dự bị', set: 'sontinh', setName: 'Núi Tản' },
+  { slot: 'armor', name: 'Áo Gấm Trấn Yểm', stat: 'guard', label: 'Giảm sát thương', set: 'phohoi', setName: 'Phố Hội' },
+  { slot: 'armor', name: 'Mộc Khiên Rùa Vàng', stat: 'guard', label: 'Giảm sát thương', set: 'kimquy', setName: 'Kim Quy' },
+  { slot: 'charm', name: 'Bùa Trăng Phố Hội', stat: 'skill', label: 'Sức mạnh kỹ năng', set: 'phohoi', setName: 'Phố Hội' },
+  { slot: 'charm', name: 'Ấn Ngọc Kim Quy', stat: 'cd', label: 'Giảm hồi chiêu', set: 'kimquy', setName: 'Kim Quy' },
+  { slot: 'charm', name: 'Ngọc Hồi Sinh', stat: 'heal', label: 'Hồi máu khi hạ địch', set: 'sontinh', setName: 'Núi Tản' },
+  { slot: 'charm', name: 'Chuông Gió Đêm Rằm', stat: 'speed', label: 'Tốc độ di chuyển', set: 'phohoi', setName: 'Phố Hội' },
 ];
 const SLOT_NAMES = { weapon: 'Vũ khí', armor: 'Giáp', charm: 'Bùa hộ mệnh' };
+const GEAR_SETS = {
+  phohoi: { name: 'Phố Hội', two: 'Tăng 8% sức mạnh kỹ năng', three: 'Giảm 12% hồi chiêu' },
+  kimquy: { name: 'Kim Quy', two: 'Tăng 8% chí mạng', three: 'Đạn thường xuyên xuyên thêm 1 mục tiêu' },
+  sontinh: { name: 'Núi Tản', two: 'Giảm thêm 8% sát thương nhận vào', three: 'Hồi máu tốt hơn khi kết liễu' },
+};
 function gearValue(item) { return 0.05 + item.quality * 0.035 + item.level * 0.025; }
+function gearUpgradeCost(item) { return 12 + item.level * 8; }
+function gearValueLabel(item) { return item.stat === 'heal' ? `+${(gearValue(item) * 12).toFixed(1)} HP` : `+${Math.round(gearValue(item) * 100)}%`; }
 function gearStats() {
-  const out = { dmg: 0, guard: 0, skill: 0 };
-  for (const item of Object.values(S.equipped)) if (item) out[item.stat] += gearValue(item);
+  const out = { dmg: 0, guard: 0, skill: 0, crit: 0, reach: 0, rate: 0, regen: 0, cd: 0, heal: 0, speed: 0, pierce: 0 };
+  const sets = { phohoi: 0, kimquy: 0, sontinh: 0 };
+  for (const item of Object.values(S.equipped)) if (item) { out[item.stat] += gearValue(item); sets[item.set] = (sets[item.set] || 0) + 1; }
+  if (sets.phohoi >= 2) out.skill += 0.08;
+  if (sets.phohoi >= 3) out.cd += 0.12;
+  if (sets.kimquy >= 2) out.crit += 0.08;
+  if (sets.kimquy >= 3) out.pierce += 1;
+  if (sets.sontinh >= 2) out.guard += 0.08;
+  if (sets.sontinh >= 3) out.heal += 0.08;
   return out;
 }
 function dropGear(position, guaranteed = false) {
@@ -723,12 +748,14 @@ function dropGear(position, guaranteed = false) {
   gearDrops.push({ mesh, item, phase: Math.random() * TAU });
 }
 function renderGear() {
-  $('gearSummary').textContent = `Tinh thạch: ${S.shards} · Nâng cấp trang bị đang mặc: 12 mảnh / cấp`;
+  const setCounts = Object.fromEntries(Object.keys(GEAR_SETS).map(id => [id, Object.values(S.equipped).filter(item => item?.set === id).length]));
+  const setSummary = Object.entries(GEAR_SETS).map(([id, set]) => `<div class="gear-set-line"><b>${set.name} ${setCounts[id]}/3</b> · 2 món: ${set.two} · 3 món: ${set.three}</div>`).join('');
+  $('gearSummary').innerHTML = `Tinh thạch: ${S.shards} · Cường hóa: 12–36 mảnh / cấp<div class="gear-set-summary">${setSummary}</div>`;
   $('shardCount').textContent = `${S.shards} mảnh`;
   $('gearGrid').innerHTML = Object.keys(SLOT_NAMES).map(slot => {
     const equipped = S.equipped[slot];
-    const equippedMarkup = equipped ? `<div class="gear-item"><span>${equipped.name}<small>Cấp ${equipped.level + 1} · ${equipped.label} +${Math.round(gearValue(equipped) * 100)}%</small></span><em>ĐANG MẶC</em></div><button type="button" class="big-btn" data-upgrade="${slot}" ${equipped.level >= 4 || S.shards < 12 ? 'disabled' : ''}>Cường hóa · 12 mảnh</button>` : '<p>Chưa trang bị</p>';
-    const items = S.inventory.filter(item => item.slot === slot).map(item => `<button type="button" class="gear-item" data-equip="${item.id}"><span>${item.name}<small>${item.label} +${Math.round(gearValue(item) * 100)}%</small></span><em>${['Thường', 'Hiếm', 'Huyền thoại'][item.quality - 1]} · ${item.level + 1}</em></button>`).join('') || '<p>Chưa tìm thấy món nào</p>';
+    const equippedMarkup = equipped ? `<div class="gear-item"><span>${equipped.name}<small>Cấp ${equipped.level + 1} · ${equipped.label} ${gearValueLabel(equipped)} · Bộ ${equipped.setName}</small></span><em>ĐANG MẶC</em></div><button type="button" class="big-btn" data-upgrade="${slot}" ${equipped.level >= 4 || S.shards < gearUpgradeCost(equipped) ? 'disabled' : ''}>Cường hóa · ${gearUpgradeCost(equipped)} mảnh</button>` : '<p>Chưa trang bị</p>';
+    const items = S.inventory.filter(item => item.slot === slot).map(item => `<button type="button" class="gear-item gear-q${item.quality}" data-equip="${item.id}"><span>${item.name}<small>${item.label} ${gearValueLabel(item)} · Bộ ${item.setName}</small></span><em>${['Thường', 'Hiếm', 'Huyền thoại'][item.quality - 1]} · ${item.level + 1}</em></button>`).join('') || '<p>Chưa tìm thấy món nào</p>';
     return `<section class="gear-slot"><h3>${SLOT_NAMES[slot]}</h3>${equippedMarkup}${items}</section>`;
   }).join('');
 }
@@ -738,7 +765,7 @@ $('gearGrid').addEventListener('click', event => {
   const equip = event.target.closest('[data-equip]');
   if (equip) { const item = S.inventory.find(entry => entry.id === equip.dataset.equip); if (item) { S.equipped[item.slot] = item; renderGear(); popNum(team.pos, 'ĐÃ TRANG BỊ', 'big', 3); } return; }
   const upgrade = event.target.closest('[data-upgrade]');
-  if (upgrade) { const item = S.equipped[upgrade.dataset.upgrade]; if (item && item.level < 4 && S.shards >= 12) { S.shards -= 12; item.level++; renderGear(); } }
+  if (upgrade) { const item = S.equipped[upgrade.dataset.upgrade]; if (item && item.level < 4 && S.shards >= gearUpgradeCost(item)) { S.shards -= gearUpgradeCost(item); item.level++; renderGear(); } }
 });
 $('closeGear').addEventListener('click', closeGear);
 $('gearOv').addEventListener('pointerdown', event => { if (event.target === $('gearOv')) closeGear(); });
@@ -998,7 +1025,8 @@ function spawnBoss() {
 }
 function hurtEnemy(e, dmg, kx = 0, kz = 0, kb = 0, silent = false) {
   if (e.dead) return;
-  const crit = !silent && Math.random() < 0.12;
+  const critChance = Math.min(0.5, 0.12 + gearStats().crit);
+  const crit = !silent && Math.random() < critChance;
   const d = Math.max(1, Math.round(dmg * (crit ? 2 : 1)));
   e.hp -= d; e.flash = 0.08;
   if (kb && e.type !== 'boss') { const l = Math.hypot(kx, kz) || 1; e.kb.x += kx / l * kb; e.kb.z += kz / l * kb; }
@@ -1011,7 +1039,8 @@ function killEnemy(e) {
   burst({ x: lootPosition.x, y: 1.3, z: lootPosition.z }, e.col, e.type === 'boss' ? 60 : 12, e.type === 'boss' ? 14 : 7, 0.7, 0.2);
   S.kills++;
   S.shards += e.type === 'boss' ? 12 : 1;
-  if (S.mods.killHeal) heal(team.heroes[team.active], S.mods.killHeal, false);
+  const killHeal = S.mods.killHeal + gearStats().heal * 12;
+  if (killHeal > 0) heal(team.heroes[team.active], killHeal, false);
   const elite = ['brute', 'sentinel', 'fireknight', 'riverwitch', 'mimic'].includes(e.type);
   if (e.type === 'boss' || Math.random() < (elite ? 0.48 : 0.16)) dropGear(lootPosition, e.type === 'boss');
   if (e.type === 'boss') { S.boss = null; $('boss').style.display = 'none'; onBossDead(); return; }
@@ -1060,18 +1089,20 @@ function basicAttack(H, dir) {
       const dx = e.g.position.x - team.pos.x, dz = e.g.position.z - team.pos.z;
       const distance = Math.hypot(dx, dz) || 1;
       const facing = (dx * dir.x + dz * dir.z) / distance;
-      if (distance < 5.8 + e.r && facing > 0.12) {
-        hurtEnemy(e, A.dmg * (1 + gearStats().dmg), dir.x, dir.z, 8.5); hit = true;
+      const gear = gearStats();
+      if (distance < 5.8 * (1 + gear.reach) + e.r && facing > 0.12) {
+        hurtEnemy(e, A.dmg * (1 + gear.dmg), dir.x, dir.z, 8.5); hit = true;
         burst({ x: e.g.position.x, y: 1.4, z: e.g.position.z }, 0xffd18a, 5, 5, 0.22, 0.09);
       }
     }
     if (hit) burst({ x: team.pos.x + dir.x * 1.8, y: 1.35, z: team.pos.z + dir.z * 1.8 }, A.color, 5, 5, 0.25, 0.1);
     return;
   }
+  const gear = gearStats();
   const n = 1 + S.mods.proj + (kq ? 2 : 0), base = Math.atan2(dir.x, dir.z);
   const ox = team.pos.x + dir.x * 0.8, oz = team.pos.z + dir.z * 0.8;
   for (let i = 0; i < n; i++) {
-    shoot(ox, oz, base + (i - (n - 1) / 2) * 0.13, A.speed, A.dmg * (1 + gearStats().dmg) * (kq ? 1.3 : 1), A.life, A.pierce + (kq ? 3 : 0), A.size, kq ? 0xffd700 : A.color, A.splash, A.kind);
+    shoot(ox, oz, base + (i - (n - 1) / 2) * 0.13, A.speed, A.dmg * (1 + gear.dmg) * (kq ? 1.3 : 1), A.life, A.pierce + (kq ? 3 : 0) + gear.pierce, A.size, kq ? 0xffd700 : A.color, A.splash, A.kind);
   }
 }
 
@@ -1104,7 +1135,7 @@ function switchHero(i, forced) {
   activeHero().model.visible = false;
   team.active = i;
   const H = activeHero(); H.model.visible = true;
-  team.swapCd = 5 * S.mods.cd;
+  team.swapCd = 5 * S.mods.cd * Math.max(0.58, 1 - gearStats().cd);
   aoe(team.pos, 5.5, 45 * S.mods.dmg, 9, 0.5);
   ringFx(team.pos, 6, H.def.hex, 0.5);
   burst({ x: team.pos.x, y: 1.2, z: team.pos.z }, H.def.hex, 22, 9, 0.6, 0.18);
@@ -1130,55 +1161,77 @@ function cleave(dir, range, facingMin, damage, knockback = 8, stun = 0) {
   }
   return hit;
 }
+function skillRank(heroId, slot) { return S.skillRanks[heroId]?.[slot - 1] || 0; }
+function lineAttack(dir, range, width, damage, knockback = 10, stun = 0) {
+  const aim = dir.clone().normalize();
+  let hit = false;
+  for (const e of enemies) {
+    if (e.dead) continue;
+    const dx = e.g.position.x - team.pos.x, dz = e.g.position.z - team.pos.z;
+    const along = dx * aim.x + dz * aim.z;
+    const across = Math.abs(dx * aim.z - dz * aim.x);
+    if (along > 0 && along < range + e.r && across < width + e.r) {
+      hurtEnemy(e, damage, aim.x, aim.z, knockback);
+      if (stun) e.stun = Math.max(e.stun, e.type === 'boss' ? stun * 0.35 : stun);
+      burst({ x: e.g.position.x, y: 1.4, z: e.g.position.z }, activeHero().def.hex, 8, 7, 0.3, 0.08);
+      hit = true;
+    }
+  }
+  return hit;
+}
 function useSkill(slot) {
   if (S.mode !== 'play' || slot < 1 || slot > 4) return;
   const H = activeHero(), id = H.def.id, key = `cd${slot}`, skill = H.def[`s${slot}`];
   if (!skill || H[key] > 0) return;
-  H[key] = skill.cd * S.mods.cd;
-  const p = team.pos, gear = gearStats(), dm = S.mods.dmg * S.mods.skill * (1 + gear.dmg + gear.skill);
+  const rank = skillRank(id, slot), gear = gearStats();
+  H[key] = skill.cd * S.mods.cd * Math.max(0.58, 1 - rank * 0.04 - gear.cd);
+  const p = team.pos, dm = S.mods.dmg * S.mods.skill * (1 + gear.dmg + gear.skill) * (1 + rank * 0.16);
   const moveDir = new V3(inputX, 0, inputZ);
   const dir = moveDir.lengthSq() > 0.01 ? moveDir.normalize() : team.aim.clone();
   const base = Math.atan2(team.aim.x, team.aim.z);
   if (id === 'giong' && slot === 1) {
-    team.dashT = 0.24; team.dashDir.copy(dir); team.dashHit.clear(); team.face = Math.atan2(dir.x, dir.z);
-    popNum(p, 'THIÊN MÃ XUNG!', 'big', 3.4);
+    team.dashT = 0.24 + rank * 0.015; team.dashDir.copy(dir); team.dashHit.clear(); team.face = Math.atan2(dir.x, dir.z);
+    ringFx(p, 2.4, 0xffcf6b, 0.22); popNum(p, 'THIÊN MÃ XUNG!', 'big', 3.4);
   } else if (id === 'giong' && slot === 2) {
-    team.swingT = 0.24; cleave(dir, 7, 0.18, 86 * dm, 12, 0.25); slashFx(p, dir, 0xffa33b); ringFx(p, 5.5, 0xffcf6b, 0.35);
+    team.swingT = 0.24; cleave(dir, 7, -0.12, 86 * dm, 12, 0.25); slashFx(p, dir, 0xffa33b); ringFx(p, 5.5, 0xffcf6b, 0.35);
     popNum(p, 'QUÉT THƯƠNG!', 'big', 3.2);
   } else if (id === 'giong' && slot === 3) {
-    team.swingT = 0.24; cleave(dir, 8.5, -0.08, 132 * dm, 16, 0.55); slashFx(p, dir, 0xff4a27); ringFx(p, 8, 0xff7a2f, 0.5);
-    burst({ x: p.x + dir.x * 3, y: 1.4, z: p.z + dir.z * 3 }, 0xff7a2f, 26, 10, 0.55, 0.16);
+    team.swingT = 0.24; lineAttack(dir, 10.5, 1.35, 132 * dm, 16, 0.55); slashFx(p, dir, 0xff4a27); ringFx({ x: p.x + dir.x * 8, z: p.z + dir.z * 8 }, 2.4, 0xff7a2f, 0.3);
+    burst({ x: p.x + dir.x * 8, y: 1.4, z: p.z + dir.z * 8 }, 0xff7a2f, 26, 10, 0.55, 0.16);
     popNum(p, 'LONG HỎA TRẢM!', 'big', 3.4);
   } else if (id === 'giong') {
-    team.swingT = 0.32; aoe(p, 9.5, 160 * dm, 16, 0.8); ringFx(p, 10, 0xff7a2f, 0.65); ringFx(p, 6, 0xffd84a, 0.4);
+    team.swingT = 0.32; aoe(p, 9.5 + rank * 0.35, 160 * dm, 16, 0.8); ringFx(p, 10 + rank * 0.35, 0xff7a2f, 0.65); ringFx(p, 6, 0xffd84a, 0.4);
     burst({ x: p.x, y: 1.2, z: p.z }, 0xff7a2f, 40, 14, 0.7, 0.2); popNum(p, 'CHẤN ĐỊA!', 'big', 3.4);
   } else if (id === 'nothan' && slot === 1) {
-    for (let i = 0; i < 13; i++) shoot(p.x, p.z, base + (i - 6) * 0.11, 50, 22 * (1 + gear.dmg + gear.skill), 0.6, 1, 0.22, 0xffe066, 0, 'arrow');
-    ringFx(p, 3, 0xffd84a, 0.3);
+    const arrows = 3 + Math.floor(rank / 2) * 2;
+    for (let i = 0; i < arrows; i++) shoot(p.x, p.z, base + (i - (arrows - 1) / 2) * 0.055, 50, 42 * dm, 0.8, 1 + gear.pierce, 0.24, 0xffe066, 0, 'arrow');
+    ringFx(p, 3, 0xffd84a, 0.3); popNum(p, 'TAM LIÊN TIỄN!', 'big', 3.2);
   } else if (id === 'nothan' && slot === 2) {
-    team.kimquyT = 5; ringFx(p, 7, 0xffd700, 0.7); burst({ x: p.x, y: 1.5, z: p.z }, 0xffd700, 30, 8, 0.8, 0.18);
+    team.kimquyT = 5 + rank * 0.7; ringFx(p, 7, 0xffd700, 0.7); burst({ x: p.x, y: 1.5, z: p.z }, 0xffd700, 30, 8, 0.8, 0.18);
     popNum(p, 'NỎ THẦN KIM QUY!', 'big', 3.4);
   } else if (id === 'nothan' && slot === 3) {
-    for (let i = -1; i <= 1; i++) shoot(p.x, p.z, base + i * 0.07, 58, 72 * dm, 1.2, 8, 0.3, 0xfff0a0, 0, 'arrow');
+    const arrows = 3 + Math.floor(rank / 3) * 2;
+    for (let i = 0; i < arrows; i++) shoot(p.x, p.z, base + (i - (arrows - 1) / 2) * 0.07, 58, 72 * dm, 1.2, 8 + rank * 2 + gear.pierce, 0.3, 0xfff0a0, 0, 'arrow');
     ringFx(p, 4, 0xffd84a, 0.42); popNum(p, 'XUYÊN TÂM TIỄN!', 'big', 3.2);
   } else if (id === 'nothan') {
-    const targets = enemies.filter(e => !e.dead && Math.hypot(e.g.position.x - p.x, e.g.position.z - p.z) < 24).slice(0, 12);
-    for (const e of targets) { const angle = Math.atan2(e.g.position.x - p.x, e.g.position.z - p.z); shoot(p.x, p.z, angle, 48, 62 * dm, 0.8, 2, 0.26, 0xffcf6b, 0, 'arrow'); }
+    const targets = enemies.filter(e => !e.dead && Math.hypot(e.g.position.x - p.x, e.g.position.z - p.z) < 24).slice(0, 12 + rank * 2);
+    for (const e of targets) { const angle = Math.atan2(e.g.position.x - p.x, e.g.position.z - p.z); shoot(p.x, p.z, angle, 48, 62 * dm, 0.8, 2 + gear.pierce, 0.26, 0xffcf6b, 0, 'arrow'); }
     ringFx(p, 12, 0xffd84a, 0.55); popNum(p, 'MƯA TÊN VÀNG!', 'big', 3.2);
   } else if (id === 'sontinh' && slot === 1) {
     for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; spikeFx(p.x + Math.cos(a) * 3.5, p.z + Math.sin(a) * 3.5, 0); }
     for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + 0.2; spikeFx(p.x + Math.cos(a) * 7, p.z + Math.sin(a) * 7, 0.12); }
-    aoe(p, 8.5, 75 * dm, 5, 1.7); ringFx(p, 9, 0x8be0a0, 0.6);
+    aoe(p, 8.5 + rank * 0.35, 75 * dm, 5, 1.7); ringFx(p, 9 + rank * 0.35, 0x8be0a0, 0.6);
   } else if (id === 'sontinh' && slot === 2) {
-    for (const h of team.heroes) heal(h, h.max * 0.35, h === H);
-    team.shieldT = 3.5; ringFx(p, 6, 0x7dffb0, 0.6); burst({ x: p.x, y: 1.5, z: p.z }, 0x7dffb0, 26, 6, 0.9, 0.16);
+    for (const h of team.heroes) heal(h, h.max * Math.min(0.58, 0.35 + rank * 0.04), h === H);
+    team.shieldT = 3.5 + rank * 0.35; ringFx(p, 6, 0x7dffb0, 0.6); burst({ x: p.x, y: 1.5, z: p.z }, 0x7dffb0, 26, 6, 0.9, 0.16);
+    popNum(p, 'HỘ SƠN!', 'big', 3.2);
   } else if (id === 'sontinh' && slot === 3) {
     const target = nearestEnemy(p, 22);
-    if (target) { spikeFx(target.g.position.x, target.g.position.z, 0); aoe(target.g.position, 4.8, 96 * dm, 4, 2.1); ringFx(target.g.position, 5, 0x5dd39e, 0.5); }
+    if (target) { spikeFx(target.g.position.x, target.g.position.z, 0); aoe(target.g.position, 4.8 + rank * 0.25, 96 * dm, 4, 2.1 + rank * 0.15); ringFx(target.g.position, 5, 0x5dd39e, 0.5); }
     popNum(p, 'RỄ TRÓI CHÂN!', 'big', 3.2);
   } else {
     for (let i = 0; i < 20; i++) { const a = i / 20 * TAU; spikeFx(p.x + Math.cos(a) * 9, p.z + Math.sin(a) * 9, 0.08); }
-    aoe(p, 11, 135 * dm, 11, 1.8); ringFx(p, 12, 0x8be0a0, 0.68); popNum(p, 'ĐỊA CHẤN!', 'big', 3.4);
+    aoe(p, 11 + rank * 0.35, 135 * dm, 11, 1.8); ringFx(p, 12 + rank * 0.35, 0x8be0a0, 0.68); popNum(p, 'ĐỊA CHẤN!', 'big', 3.4);
   }
 }
 
@@ -1204,19 +1257,37 @@ const UPGS = [
   { id: 'bolt', tag: 'SÉT', name: 'Sấm Sét Âm Dương', desc: 'Tia sét tự động giáng xuống kẻ địch gần nhất.', max: 5, apply: () => S.mods.bolt++ },
   { id: 'heal', tag: 'HỒN', name: 'Hút Hồn Bóng Ma', desc: 'Hồi 2 máu mỗi khi hạ một kẻ địch.', max: 4, apply: () => S.mods.killHeal += 2 },
   { id: 'magnet', tag: 'HÚT', name: 'Từ Thạch Cổ', desc: '+60% bán kính hút ngọc kinh nghiệm.', max: 3, apply: () => S.mods.magnet *= 1.6 },
-  { id: 'skill', tag: 'KỸ NĂNG', name: 'Ấn Linh Thần', desc: '+18% sức mạnh kỹ năng cho cả ba vai trò.', max: 5, apply: () => S.mods.skill *= 1.18 },
+  { id: 'skill', tag: 'KỸ NĂNG', name: 'Ấn Linh Thần', desc: '+12% sức mạnh cho toàn bộ kỹ năng.', max: 5, apply: () => S.mods.skill *= 1.12 },
   { id: 'awakening', tag: 'THỨC TỈNH', name: 'Hào Quang Phố Hội', desc: '+8% sát thương toàn đội.', max: 99, apply: () => S.mods.dmg *= 1.08 },
 ];
+function skillUpgradePool() {
+  const hero = activeHero().def;
+  return [1, 2, 3, 4].map(slot => {
+    const rank = skillRank(hero.id, slot), skill = hero[`s${slot}`];
+    if (rank >= 5) return null;
+    return {
+      id: `skill-${hero.id}-${slot}`, tag: `${['Q', 'W', 'E', 'R'][slot - 1]} · KỸ NĂNG`, name: `${skill.name} · Tinh thông`,
+      desc: `Tăng sát thương và hiệu quả ${skill.name}; hồi chiêu ngắn hơn 4%.`, max: 5,
+      apply: () => { S.skillRanks[hero.id][slot - 1]++; },
+    };
+  }).filter(Boolean);
+}
 function openLevelUp() {
   S.xp -= S.xpNeed; S.level++; S.xpNeed = Math.round(12 + S.level * 7.5);
   S.mode = 'levelup';
-  const pool = UPGS.filter(u => (S.upLv[u.id] || 0) < u.max).sort(() => Math.random() - 0.5).slice(0, 3);
+  const general = UPGS.filter(u => (S.upLv[u.id] || 0) < u.max).sort(() => Math.random() - 0.5);
+  const skillPool = skillUpgradePool();
+  const skillChoice = skillPool[Math.floor(Math.random() * skillPool.length)];
+  const pool = S.level % 2 === 0 && skillChoice
+    ? [...general.slice(0, 2), skillChoice]
+    : general.slice(0, 3);
   const c = $('cards'); c.innerHTML = '';
   for (const u of pool) {
     const el = document.createElement('button'); el.className = 'card panel'; el.style.color = 'inherit'; el.style.fontFamily = 'inherit';
     el.innerHTML = `<span class="tag">${u.tag}</span><h3>${u.name}</h3><p>${u.desc}</p><div class="lv">Cấp ${(S.upLv[u.id] || 0) + 1} / ${u.max}</div>`;
     el.addEventListener('click', () => {
       u.apply(); S.upLv[u.id] = (S.upLv[u.id] || 0) + 1;
+      updSkillLabels();
       $('lvl').style.display = 'none'; S.mode = 'play';
       ringFx(team.pos, 6, 0xffcf6b, 0.6);
       if (S.xp >= S.xpNeed) openLevelUp();
@@ -1373,20 +1444,20 @@ bindBtn('s1', () => useSkill(1)); bindBtn('s2', () => useSkill(2)); bindBtn('s3'
 addEventListener('contextmenu', e => e.preventDefault());
 
 // ================= HUD UPDATE =================
-const btnEls = ['s1', 's2', 's3', 's4', 'sw'].map(id => ({ el: $(id), cd: $(id).querySelector('.cd'), cs: $(id).querySelector('.cs'), nm: $(id).querySelector('.nm') }));
-function updSkillLabels() {
-  const d = activeHero().def;
-  for (let i = 0; i < 4; i++) { const skill = d[`s${i + 1}`]; btnEls[i].nm.textContent = skill.name; btnEls[i].el.style.borderColor = d.color; btnEls[i].el.setAttribute('aria-label', `${skill.name} (${['Q', 'W', 'E', 'R'][i]}), hồi chiêu ${skill.cd} giây`); }
-  btnEls[4].el.setAttribute('aria-label', 'Đổi vai bằng phím B');
-  $('hint').textContent = `${d.name} · Di chuyển: mũi tên/IJKL · Kỹ năng: QWER · Đổi vai: B`;
-}
-let lastObj = '';
-function setCd(b, v, max) { b.cd.style.height = (v > 0 ? v / max * 100 : 0) + '%'; b.cs.textContent = v > 0 ? Math.ceil(v) : ''; }
-function updHUD() {
+  const btnEls = ['s1', 's2', 's3', 's4', 'sw'].map(id => ({ el: $(id), cd: $(id).querySelector('.cd'), cs: $(id).querySelector('.cs'), nm: $(id).querySelector('.nm'), rank: $(id).querySelector('.rank') }));
+  function updSkillLabels() {
+    const d = activeHero().def;
+    for (let i = 0; i < 4; i++) { const skill = d[`s${i + 1}`], rank = skillRank(d.id, i + 1); btnEls[i].nm.textContent = skill.name; btnEls[i].rank.textContent = `C${rank + 1}`; btnEls[i].el.style.borderColor = d.color; btnEls[i].el.setAttribute('aria-label', `${skill.name} cấp ${rank + 1} (${['Q', 'W', 'E', 'R'][i]}), hồi chiêu ${skill.cd} giây`); }
+    btnEls[4].el.setAttribute('aria-label', 'Đổi vai bằng phím B');
+    $('hint').textContent = `${d.name} · Di chuyển: mũi tên/IJKL · Kỹ năng: QWER · Đổi vai: B`;
+  }
+  let lastObj = '';
+  function setCd(b, v, max) { b.cd.style.height = (v > 0 ? v / max * 100 : 0) + '%'; b.cs.textContent = v > 0 ? Math.ceil(v) : ''; }
+  function updHUD() {
   team.heroes.forEach((h, i) => { const c = cards[i]; c.el.classList.toggle('on', i === team.active); c.el.classList.toggle('dead', h.dead); c.bar.style.width = (h.hp / h.max * 100) + '%'; c.hp.textContent = `${Math.ceil(h.hp)}/${h.max}`; });
-  const H = activeHero();
-  for (let i = 1; i <= 4; i++) setCd(btnEls[i - 1], H[`cd${i}`], H.def[`s${i}`].cd * S.mods.cd);
-  setCd(btnEls[4], team.swapCd, 5 * S.mods.cd);
+  const H = activeHero(), gear = gearStats();
+  for (let i = 1; i <= 4; i++) setCd(btnEls[i - 1], H[`cd${i}`], H.def[`s${i}`].cd * S.mods.cd * Math.max(0.58, 1 - skillRank(H.def.id, i) * 0.04 - gear.cd));
+  setCd(btnEls[4], team.swapCd, 5 * S.mods.cd * Math.max(0.58, 1 - gear.cd));
   $('shardCount').textContent = `${S.shards} mảnh`;
   $('xp').style.width = Math.min(100, S.xp / S.xpNeed * 100) + '%';
   $('xpProgress').textContent = `${Math.floor(S.xp)} / ${S.xpNeed}`;
@@ -1443,7 +1514,7 @@ function startNight(ng, keep) {
   S.ng = Math.max(1, Math.min(CHAPTERS.length, ng)); S.lit = 0; S.target = 0; S.channel = 0; S.boss = null; S.bossSpawned = false; S.won = false; S.spawnT = 2; S.nightTime = 0;
   applyChapterTheme();
   $('boss').style.display = 'none'; $('gearOv').style.display = 'none';
-  if (!keep) { S.level = 1; S.xp = 0; S.xpNeed = 12; S.mods = freshMods(); S.upLv = {}; S.kills = 0; S.inventory = []; S.equipped = { weapon: null, armor: null, charm: null }; S.shards = 0; for (const h of team.heroes) h.max = h.def.hp; }
+  if (!keep) { S.level = 1; S.xp = 0; S.xpNeed = 12; S.mods = freshMods(); S.upLv = {}; S.skillRanks = { giong: [0, 0, 0, 0], nothan: [0, 0, 0, 0], sontinh: [0, 0, 0, 0] }; S.kills = 0; S.inventory = []; S.equipped = { weapon: null, armor: null, charm: null }; S.shards = 0; for (const h of team.heroes) h.max = h.def.hp; }
   for (const [i, L] of LANTERNS.entries()) {
     L.lit = false; L.mat.color.setHex(0x5a1a14); L.mat.emissive.setHex(0x120404); L.flame.visible = false; L.light.intensity = 0;
     L.ringMat.color.setHex(0x66e0ff); L.ringMat.opacity = i === 0 ? 0.8 : 0.12; L.ring.scale.setScalar(9.5);
@@ -1471,22 +1542,24 @@ function update(dt) {
   const moving = ml > 0.08;
 
   team.swapCd = Math.max(0, team.swapCd - dt); team.swingT = Math.max(0, team.swingT - dt); team.invT -= dt; team.shieldT -= dt; team.kimquyT -= dt; hurtFlash = Math.max(0, hurtFlash - dt);
-  for (const h of team.heroes) { for (let i = 1; i <= 4; i++) h[`cd${i}`] = Math.max(0, h[`cd${i}`] - dt); if (h !== H && !h.dead) h.hp = Math.min(h.max, h.hp + 3 * dt); }
+  const gear = gearStats();
+  for (const h of team.heroes) { for (let i = 1; i <= 4; i++) h[`cd${i}`] = Math.max(0, h[`cd${i}`] - dt); if (h !== H && !h.dead) h.hp = Math.min(h.max, h.hp + 3 * dt * (1 + gear.regen)); }
 
   if (team.dashT > 0) {
-    team.dashT -= dt; team.pos.addScaledVector(team.dashDir, 44 * dt);
+    const dashRank = skillRank('giong', 1);
+    team.dashT -= dt; team.pos.addScaledVector(team.dashDir, 44 * (1 + dashRank * 0.05) * dt);
     for (const e of enemies) {
       if (e.dead || team.dashHit.has(e)) continue;
       const dx = e.g.position.x - team.pos.x, dz = e.g.position.z - team.pos.z;
-      if (dx * dx + dz * dz < (e.r + 1.6) ** 2) { team.dashHit.add(e); hurtEnemy(e, 65 * M.dmg, dx, dz, 10); e.stun = Math.max(e.stun, 0.6); }
+      if (dx * dx + dz * dz < (e.r + 1.6) ** 2) { team.dashHit.add(e); hurtEnemy(e, 65 * M.dmg * S.mods.skill * (1 + gear.dmg + gear.skill) * (1 + dashRank * 0.16), dx, dz, 10); e.stun = Math.max(e.stun, 0.6); }
     }
     burst({ x: team.pos.x, y: 0.8, z: team.pos.z }, 0xff7a2f, 3, 3, 0.4, 0.2);
   } else if (moving) {
-    const sp = D.speed * M.speed; team.pos.x += mx * sp * dt; team.pos.z += mz * sp * dt;
+    const sp = D.speed * M.speed * (1 + gearStats().speed); team.pos.x += mx * sp * dt; team.pos.z += mz * sp * dt;
   }
   resolve(team.pos, 0.55);
 
-  const tgt = nearestEnemy(team.pos, D.id === 'giong' ? 6.8 : 24);
+  const tgt = nearestEnemy(team.pos, D.id === 'giong' ? 6.8 * (1 + gearStats().reach) : 24);
   let want = team.face;
   if (tgt) { team.aim.set(tgt.g.position.x - team.pos.x, 0, tgt.g.position.z - team.pos.z).normalize(); want = Math.atan2(team.aim.x, team.aim.z); }
   else if (moving) { team.aim.set(mx, 0, mz).normalize(); want = Math.atan2(mx, mz); }
@@ -1495,7 +1568,7 @@ function update(dt) {
   team.atkT -= dt;
   if (tgt && team.atkT <= 0 && team.dashT <= 0) {
     basicAttack(H, team.aim);
-    team.atkT = D.atk.rate * (D.id === 'nothan' && team.kimquyT > 0 ? 0.4 : 1) / M.rate;
+    team.atkT = D.atk.rate * (D.id === 'nothan' && team.kimquyT > 0 ? 0.4 : 1) / M.rate / (1 + gearStats().rate);
   }
   if (team.kimquyT > 0 && Math.random() < 0.3) burst({ x: team.pos.x, y: 1.5, z: team.pos.z }, 0xffd700, 1, 3, 0.4, 0.1);
 
@@ -1626,7 +1699,7 @@ function update(dt) {
     drop.mesh.rotation.y += dt * 1.8; p.y = Math.sin(S.t * 3 + drop.phase) * 0.12;
     if (Math.hypot(team.pos.x - p.x, team.pos.z - p.z) < 1.65) {
       S.inventory.push(drop.item); scene.remove(drop.mesh); gearDrops.splice(i, 1);
-      popNum(team.pos, `NHẶT ${drop.item.name.toUpperCase()}!`, 'big', 3.6);
+      popNum(team.pos, `NHẶT ${['THƯỜNG', 'HIẾM', 'HUYỀN THOẠI'][drop.item.quality - 1]} · ${drop.item.name.toUpperCase()}!`, 'big', 3.6);
     }
   }
 
