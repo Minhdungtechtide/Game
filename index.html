@@ -13,6 +13,9 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#05030d;font-family:'Be Vietnam Pro',Geist,sans-serif;color:#f5ecd7;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #game canvas{display:block;touch-action:none}
+#game .webgl-error{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px;text-align:center;background:radial-gradient(ellipse at 50% 42%,#20182b 0%,#090711 64%);color:#f5ecd7}
+#game .webgl-error strong{color:#ffcf6b;font-size:clamp(18px,3vw,26px);letter-spacing:.04em}
+#game .webgl-error span{max-width:440px;font-size:14px;line-height:1.7;opacity:.78}
 #hud{position:fixed;inset:0;pointer-events:none}
 .panel{background:linear-gradient(145deg,rgba(18,16,38,.92),rgba(9,11,24,.78));border:1px solid rgba(255,207,107,.28);border-radius:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 12px 36px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.08)}
 #xpw{position:absolute;top:0;left:0;right:0;height:4px;background:rgba(255,255,255,.08)}
@@ -27,7 +30,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05030d;font-family:
 .hr{font-size:9px;opacity:.7}
 .bar{height:6px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;margin-top:3px}
 .bar>i{display:block;height:100%;background:linear-gradient(90deg,#ff3d5e,#ff8fa3);width:100%}
-#obj{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:8px 14px;max-width:40vw;text-align:center}
+#obj{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:9px 16px;max-width:40vw;text-align:center;border-color:rgba(255,207,107,.42);box-shadow:0 10px 34px rgba(0,0,0,.36),0 0 24px rgba(255,183,84,.08),inset 0 1px rgba(255,255,255,.08)}
 #objT{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#ffcf6b;font-weight:800}
 #objD{font-size:13px;font-weight:600;margin-top:2px}
 #boss{display:none;margin-top:6px}
@@ -37,7 +40,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05030d;font-family:
 #mm{display:block;width:124px;height:124px;border-radius:8px}
 #meta{font-size:11px;margin-top:4px;font-weight:600;opacity:.9}
 #meta b{color:#ffcf6b}
-#chan{position:absolute;left:50%;top:62%;transform:translateX(-50%);width:240px;padding:8px 12px;display:none;text-align:center}
+#chan{position:absolute;left:50%;top:62%;transform:translateX(-50%);width:min(320px,82vw);padding:10px 14px;display:none;text-align:center;border-color:rgba(255,207,107,.55);box-shadow:0 10px 36px rgba(0,0,0,.42),0 0 28px rgba(255,183,84,.14)}
 #chan .t{font-size:12px;font-weight:800;color:#ffcf6b;margin-bottom:5px}
 #chan .bar{height:8px}
 #chan .bar>i{background:linear-gradient(90deg,#ffb347,#fff1a8);width:0}
@@ -102,7 +105,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05030d;font-family:
   <div id="team"></div>
   <div id="obj" class="panel"><div id="objT">Chương 1</div><div id="objD">Thắp đèn</div><div id="boss"><div class="bar"><i id="bossHp"></i></div></div></div>
   <div id="mmw" class="panel"><canvas id="mm" width="248" height="248" aria-label="Bản đồ nhỏ"></canvas><div id="meta">Cấp <b id="lvT">1</b> · Đêm <b id="ngT">1</b> · Hạ <b id="kT">0</b></div></div>
-  <div id="chan" class="panel"><div class="t" id="chanT">Đang thắp đèn...</div><div class="bar"><i id="chanB"></i></div></div>
+  <div id="chan" class="panel" role="status" aria-live="off"><div class="t" id="chanT">Vào vòng sáng để thắp đèn</div><div class="bar"><i id="chanB"></i></div></div>
   <div id="joyB" class="ctl"><div id="joyK"></div></div>
   <button type="button" id="s1" class="btn ctl" aria-label="Kỹ năng 1"><div class="cd"></div><div class="lb"><span class="nm"></span><span class="k">Q</span></div><div class="cs"></div></button>
   <button type="button" id="s2" class="btn ctl" aria-label="Kỹ năng 2"><div class="cd"></div><div class="lb"><span class="nm"></span><span class="k">E</span></div><div class="cs"></div></button>
@@ -125,7 +128,13 @@ const srand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 21
 const TAU = Math.PI * 2;
 
 // ================= RENDERER / SCENE =================
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+} catch {
+  $('game').innerHTML = '<div class="webgl-error" role="alert"><strong>Phố Hội cần ánh sáng WebGL</strong><span>Trình duyệt hoặc thiết bị đang tắt tăng tốc đồ họa. Hãy bật WebGL / tăng tốc phần cứng rồi tải lại để tiếp tục cuộc chơi.</span></div>';
+  throw new Error('WebGL is required to render Đèn Lồng Cuối Cùng.');
+}
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -339,7 +348,10 @@ for (const L of LANTERNS) {
   L.flame = part(G.ico, basic(0xffe08a), 0.3, 0.5, 0.3, 0, 3.9, 0, g, false);
   L.flame.visible = false;
   L.ringMat = new THREE.MeshBasicMaterial({ color: 0x66e0ff, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
-  L.ring = new THREE.Mesh(G.ring, L.ringMat); L.ring.rotation.x = -Math.PI / 2; L.ring.position.set(L.x, 0.08, L.z); L.ring.scale.setScalar(5); scene.add(L.ring);
+  L.ring = new THREE.Mesh(G.ring, L.ringMat); L.ring.rotation.x = -Math.PI / 2; L.ring.position.set(L.x, 0.08, L.z); L.ring.scale.setScalar(9.5); scene.add(L.ring);
+  L.beaconMat = new THREE.MeshBasicMaterial({ color: 0xffcf6b, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide });
+  L.beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 2.8, 18, 20, 1, true), L.beaconMat);
+  L.beacon.position.set(L.x, 9, L.z); L.beacon.visible = false; scene.add(L.beacon);
   const pl = new THREE.PointLight(0xffa64d, 0, 34, 1.2); pl.position.set(L.x, 4.5, L.z); scene.add(pl); L.light = pl;
   addCol(L.x - 1.2, L.x + 1.2, L.z - 1.2, L.z + 1.2);
 }
@@ -811,7 +823,7 @@ const INTRO = [
   ['giong', 'Ta là Thánh Gióng! Phi Thiên Mã xung phong, quất Roi Tre Lửa — bóng tối nào cũng phải tan!'],
   ['nothan', 'Nỏ Thần trong tay ta bắn ngàn mũi tên một lúc. Không bóng ma nào thoát.'],
   ['sontinh', 'Núi non sẽ che chở. Nhớ CHIA VAI đúng lúc: người vào trận tung chấn động, người nghỉ được hồi máu.'],
-  ['ong', 'Theo mũi tên sáng mà đi. Đứng trong vòng đèn để thắp lửa — lũ bóng ma sẽ ùa tới ngăn cản!'],
+  ['ong', 'Theo cột sáng vàng và mũi tên trên mặt đất. Vào vòng tròn quanh đèn, đứng yên vài giây để tự thắp lửa — bóng ma sẽ ùa tới ngăn cản!'],
 ];
 const LIT_LINES = [
   [['ong', 'Ngọn đèn thứ nhất bừng sáng! Một vệt trăng bạc đã ló ra.'], ['ong', 'Vùng sáng của đèn hồi máu cho ngươi và thiêu đốt bóng ma. Hãy dụ chúng vào đó!'], ['boss', 'Hừm... lũ đom đóm dám thách thức bóng đêm? Ma Trơi — thiêu chúng!']],
@@ -842,7 +854,7 @@ $('dlg').addEventListener('pointerdown', e => { e.stopPropagation(); nextLine();
 function lightLantern(i) {
   const L = LANTERNS[i]; L.lit = true;
   L.mat.color.setHex(0xff3b30); L.mat.emissive.setHex(0xff5a20); L.flame.visible = true;
-  L.light.intensity = 12; L.ringMat.color.setHex(0xffcf6b); L.ringMat.opacity = 0.42; L.ring.scale.setScalar(11);
+  L.light.intensity = 12; L.ring.visible = true; L.beacon.visible = false; L.ringMat.color.setHex(0xffcf6b); L.ringMat.opacity = 0.72; L.ring.scale.setScalar(11);
   S.lit++; S.target++; S.channel = 0;
   ringFx(L, 12, 0xffcf6b, 1); burst({ x: L.x, y: 4, z: L.z }, 0xffcf6b, 50, 12, 1, 0.2);
   for (let k = 0; k < 16; k++) addSkyLantern(L.x + rand(-6, 6), L.z + rand(-6, 6), rand(2, 10));
@@ -979,9 +991,10 @@ function startNight(ng, keep) {
   S.ng = ng; S.lit = 0; S.target = 0; S.channel = 0; S.boss = null; S.bossSpawned = false; S.won = false; S.spawnT = 2; S.nightTime = 0;
   $('boss').style.display = 'none';
   if (!keep) { S.level = 1; S.xp = 0; S.xpNeed = 12; S.mods = freshMods(); S.upLv = {}; S.kills = 0; for (const h of team.heroes) h.max = h.def.hp; }
-  for (const L of LANTERNS) {
+  for (const [i, L] of LANTERNS.entries()) {
     L.lit = false; L.mat.color.setHex(0x5a1a14); L.mat.emissive.setHex(0x120404); L.flame.visible = false; L.light.intensity = 0;
-    L.ringMat.color.setHex(0x66e0ff); L.ringMat.opacity = 0.55; L.ring.scale.setScalar(6.5);
+    L.ringMat.color.setHex(0x66e0ff); L.ringMat.opacity = i === 0 ? 0.8 : 0.12; L.ring.scale.setScalar(9.5);
+    L.ring.visible = i === 0; L.beacon.visible = i === 0; L.beaconMat.opacity = 0.12;
   }
   for (const lamp of districtLights) { lamp.light.intensity = 0; lamp.bulbMat.color.setHex(0x5a3218); lamp.bulbMat.emissive.setHex(0x120804); }
   for (const h of team.heroes) { h.dead = false; h.hp = h.max; h.cd1 = h.cd2 = 0; h.model.visible = false; }
@@ -1141,20 +1154,22 @@ function update(dt) {
   // lantern channeling
   if (S.target < 5) {
     const L = LANTERNS[S.target], dl = Math.hypot(team.pos.x - L.x, team.pos.z - L.z);
-    if (dl < 6.5) {
+    const channelRadius = 9.5, promptRadius = 18;
+    if (dl < channelRadius) {
       if (S.channel === 0) for (let k = 0; k < 6 + S.lit * 2; k++) spawnEnemy(Math.random() < 0.2 && S.lit >= 1 ? 'wisp' : 'ghost');
-      S.channel = Math.min(1, S.channel + dt / 7);
+      S.channel = Math.min(1, S.channel + dt / 4);
       if (Math.random() < 0.4) burst({ x: L.x + rand(-1, 1), y: 3.9, z: L.z + rand(-1, 1) }, 0xffcf6b, 1, 2, 0.6, 0.12);
       if (S.channel >= 1) { $('chan').style.display = 'none'; lightLantern(S.target); return; }
-    } else S.channel = Math.max(0, S.channel - dt / 14);
-    $('chan').style.display = S.channel > 0 ? 'block' : 'none';
+    } else S.channel = Math.max(0, S.channel - dt / 8);
+    const nearby = dl < promptRadius || S.channel > 0;
+    $('chan').style.display = nearby ? 'block' : 'none';
     $('chanB').style.width = (S.channel * 100) + '%';
-    $('chanT').textContent = dl < 6.5 ? `Đang thắp ${L.name}... ${Math.floor(S.channel * 100)}%` : 'Đứng trong vòng sáng để tiếp tục thắp đèn';
+    $('chanT').textContent = dl < channelRadius ? `Đang thắp ${L.name} · ${Math.floor(S.channel * 100)}%` : `Tiến thêm ${Math.ceil(dl - channelRadius)}m vào vòng sáng để thắp ${L.name}`;
   }
 
   // spawning
   S.spawnT -= dt;
-  const channeling = S.target < 5 && Math.hypot(team.pos.x - LANTERNS[S.target].x, team.pos.z - LANTERNS[S.target].z) < 6.5;
+  const channeling = S.target < 5 && Math.hypot(team.pos.x - LANTERNS[S.target].x, team.pos.z - LANTERNS[S.target].z) < 9.5;
   const maxE = Math.min(48, 22 + 4 * S.lit + 6 * (S.ng - 1));
   if (S.spawnT <= 0 && !S.won) {
     S.spawnT = Math.max(0.22, 1.5 / (1 + 0.3 * S.lit) / (1 + 0.4 * (S.ng - 1))) * (channeling ? 0.45 : 1) * (S.boss ? 1.8 : 1);
@@ -1211,7 +1226,12 @@ function cosmetic(dt) {
   // lanterns
   LANTERNS.forEach((L, i) => {
     if (L.lit) { L.flame.scale.set(0.3 + Math.sin(S.t * 13 + i) * 0.04, 0.5 + Math.sin(S.t * 17 + i) * 0.08, 0.3); L.light.intensity = 12 + Math.sin(S.t * 11 + i) * 1.4; L.body.rotation.y += dt * 0.4; }
-    else if (i === S.target) { L.ringMat.opacity = 0.4 + Math.sin(S.t * 4) * 0.2 + S.channel * 0.3; L.mat.emissive.setRGB(0.07 + S.channel * 0.9, 0.02 + S.channel * 0.4, 0.01); }
+    else if (i === S.target) {
+      L.ring.visible = true; L.beacon.visible = true;
+      L.ringMat.opacity = 0.56 + Math.sin(S.t * 4) * 0.16 + S.channel * 0.28;
+      L.beaconMat.opacity = 0.08 + (0.05 + Math.sin(S.t * 3) * 0.025) * (1 + S.channel);
+      L.mat.emissive.setRGB(0.07 + S.channel * 0.9, 0.02 + S.channel * 0.4, 0.01);
+    } else if (!L.lit) { L.ring.visible = false; L.beacon.visible = false; }
     L.ring.rotation.z += dt * (L.lit ? 0.2 : 0.6);
   });
   for (const lamp of districtLights) {
