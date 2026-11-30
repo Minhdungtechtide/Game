@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0618">
+<meta name="description" content="Đèn Lồng Cuối Cùng — hành trình hành động 3D qua Phố Hội, chuyển đổi giữa ba vai trò, nâng cấp kỹ năng và thắp sáng thành phố.">
+<title>Đèn Lồng Cuối Cùng · Huyền Thoại Phố Hội</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#05030d;font-family:'Be Vietnam Pro',Geist,sans-serif;color:#f5ecd7;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#game canvas{display:block;touch-action:none}
+#hud{position:fixed;inset:0;pointer-events:none}
+.panel{background:linear-gradient(145deg,rgba(18,16,38,.92),rgba(9,11,24,.78));border:1px solid rgba(255,207,107,.28);border-radius:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 12px 36px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.08)}
+#xpw{position:absolute;top:0;left:0;right:0;height:4px;background:rgba(255,255,255,.08)}
+#xp{height:100%;width:0;background:linear-gradient(90deg,#66e0ff,#ffcf6b);transition:width .15s}
+#team{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:6px}
+.hc{pointer-events:auto;display:flex;align-items:center;gap:8px;padding:6px 8px;width:164px;opacity:.72;transition:opacity .2s,border-color .2s;cursor:pointer}
+.hc.on{opacity:1;border-color:#ffcf6b;box-shadow:0 0 14px rgba(255,207,107,.35)}
+.hc.dead{opacity:.3;filter:grayscale(1)}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#120a24;font-size:14px;flex:none}
+.hi{flex:1;min-width:0}
+.hn{font-size:11px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr{font-size:9px;opacity:.7}
+.bar{height:6px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;margin-top:3px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#ff3d5e,#ff8fa3);width:100%}
+#obj{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:8px 14px;max-width:40vw;text-align:center}
+#objT{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#ffcf6b;font-weight:800}
+#objD{font-size:13px;font-weight:600;margin-top:2px}
+#boss{display:none;margin-top:6px}
+#boss .bar{height:10px;width:min(420px,60vw)}
+#boss .bar>i{background:linear-gradient(90deg,#7b2cff,#ff4da6)}
+#mmw{position:absolute;top:10px;right:10px;padding:6px;text-align:right}
+#mm{display:block;width:124px;height:124px;border-radius:8px}
+#meta{font-size:11px;margin-top:4px;font-weight:600;opacity:.9}
+#meta b{color:#ffcf6b}
+#chan{position:absolute;left:50%;top:62%;transform:translateX(-50%);width:240px;padding:8px 12px;display:none;text-align:center}
+#chan .t{font-size:12px;font-weight:800;color:#ffcf6b;margin-bottom:5px}
+#chan .bar{height:8px}
+#chan .bar>i{background:linear-gradient(90deg,#ffb347,#fff1a8);width:0}
+#joyB{position:absolute;width:130px;height:130px;border-radius:50%;border:2px solid rgba(255,207,107,.35);background:radial-gradient(circle,rgba(255,207,107,.08),rgba(14,9,34,.35));left:40px;bottom:40px;transform:translate(0,0)}
+#joyK{position:absolute;width:56px;height:56px;border-radius:50%;left:37px;top:37px;background:radial-gradient(circle at 35% 35%,#fff3cf,#ffb347);box-shadow:0 0 18px rgba(255,180,71,.6)}
+.btn{pointer-events:auto;position:absolute;border-radius:50%;display:grid;place-items:center;text-align:center;overflow:hidden;border:2px solid rgba(255,207,107,.5);background:radial-gradient(circle at 40% 30%,rgba(80,50,140,.95),rgba(20,12,45,.95));box-shadow:0 4px 18px rgba(0,0,0,.5),inset 0 1px 6px rgba(255,255,255,.18);cursor:pointer;color:#fff;font:inherit;padding:0;touch-action:manipulation}
+.btn:focus-visible,.card:focus-visible,.big-btn:focus-visible{outline:3px solid #fff2bd;outline-offset:3px}
+.btn:active{transform:scale(.94)}
+.btn .lb{position:relative;z-index:2;font-size:10px;font-weight:800;line-height:1.1;padding:0 6px}
+.btn .k{display:block;font-size:9px;opacity:.6;margin-top:2px}
+.btn .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.62);z-index:1}
+.btn .cs{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:800;z-index:3;color:#fff}
+#s2{width:84px;height:84px;right:22px;bottom:30px;border-color:#ffcf6b}
+#s1{width:72px;height:72px;right:118px;bottom:24px}
+#sw{width:66px;height:66px;right:40px;bottom:126px;background:radial-gradient(circle at 40% 30%,rgba(255,140,60,.95),rgba(120,30,30,.95))}
+#hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:10px;opacity:.55;white-space:nowrap}
+#hurt{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,30,60,.55));opacity:0;transition:opacity .25s}
+#nums{position:absolute;inset:0;overflow:hidden}
+.num{position:absolute;left:0;top:0;display:none;font-weight:800;font-size:15px;color:#fff;text-shadow:0 2px 0 #000,0 0 6px rgba(0,0,0,.8);will-change:transform}
+.num.crit{color:#ffd84a;font-size:21px}
+.num.hurt{color:#ff5a7a}
+.num.heal{color:#7dffb0}
+.num.big{color:#ffcf6b;font-size:24px;letter-spacing:.08em}
+#dlg{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(640px,94vw);padding:14px 16px;display:none;gap:12px;align-items:flex-start;pointer-events:auto;cursor:pointer;z-index:20}
+#dlg .av{width:48px;height:48px;font-size:20px}
+#dN{font-size:12px;font-weight:800;letter-spacing:.06em;margin-bottom:4px}
+#dT{font-size:15px;line-height:1.5;min-height:46px}
+#dC{font-size:10px;opacity:.55;margin-top:6px;text-align:right}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(5,3,13,.72);pointer-events:auto;z-index:30;padding:20px;text-align:center}
+.ov h2{font-size:22px;color:#ffcf6b;margin-bottom:4px;letter-spacing:.04em}
+.ov p{font-size:13px;opacity:.8;max-width:520px;line-height:1.5}
+#cards{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap;justify-content:center}
+.card{width:clamp(180px,24vw,224px);min-height:174px;padding:18px 16px;cursor:pointer;text-align:left;transition:transform .2s,border-color .2s,box-shadow .2s;background:linear-gradient(145deg,rgba(41,34,65,.96),rgba(15,14,31,.96));box-shadow:0 14px 32px rgba(0,0,0,.28)}
+.card:hover,.card:active{transform:translateY(-4px);border-color:#ffcf6b;box-shadow:0 18px 42px rgba(255,184,75,.16)}
+.tag{display:inline-block;font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;background:#ffcf6b;color:#1a0f33;letter-spacing:.08em}
+.card h3{font-size:15px;margin:10px 0 6px}
+.card p{font-size:12px;opacity:.8;line-height:1.45}
+.card .lv{font-size:10px;opacity:.55;margin-top:8px}
+.big-btn{margin-top:20px;padding:12px 26px;border-radius:999px;border:none;font-family:inherit;font-weight:800;font-size:14px;background:linear-gradient(90deg,#ffb347,#ffcf6b);color:#1a0f33;cursor:pointer}
+.stats{display:flex;gap:18px;margin-top:14px;font-size:12px}
+.stats b{display:block;font-size:20px;color:#ffcf6b}
+#hud.dlgmode .ctl{display:none}
+#title{position:absolute;top:28%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .8s}
+#title h1{font-size:clamp(28px,6vw,54px);color:#ffcf6b;text-shadow:0 0 30px rgba(255,180,71,.6);letter-spacing:.04em}
+#title div{font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.8}
+@media (max-aspect-ratio:1/1){
+  #obj{max-width:92vw;width:max-content;top:8px}
+  #team{top:64px}
+  #mmw{top:64px}
+  #mm{width:104px;height:104px}
+  .hc{width:142px;padding:5px 7px}
+  #boss .bar{width:72vw}
+}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud" class="dlgmode">
+  <div id="hurt"></div>
+  <div id="nums"></div>
+  <div id="xpw"><div id="xp"></div></div>
+  <div id="team"></div>
+  <div id="obj" class="panel"><div id="objT">Chương 1</div><div id="objD">Thắp đèn</div><div id="boss"><div class="bar"><i id="bossHp"></i></div></div></div>
+  <div id="mmw" class="panel"><canvas id="mm" width="248" height="248" aria-label="Bản đồ nhỏ"></canvas><div id="meta">Cấp <b id="lvT">1</b> · Đêm <b id="ngT">1</b> · Hạ <b id="kT">0</b></div></div>
+  <div id="chan" class="panel"><div class="t" id="chanT">Đang thắp đèn...</div><div class="bar"><i id="chanB"></i></div></div>
+  <div id="joyB" class="ctl"><div id="joyK"></div></div>
+  <button type="button" id="s1" class="btn ctl" aria-label="Kỹ năng 1"><div class="cd"></div><div class="lb"><span class="nm"></span><span class="k">Q</span></div><div class="cs"></div></button>
+  <button type="button" id="s2" class="btn ctl" aria-label="Kỹ năng 2"><div class="cd"></div><div class="lb"><span class="nm"></span><span class="k">E</span></div><div class="cs"></div></button>
+  <button type="button" id="sw" class="btn ctl" aria-label="Đổi vai trò"><div class="cd"></div><div class="lb"><span class="nm">ĐỔI VAI</span><span class="k">R</span></div><div class="cs"></div></button>
+  <div id="hint" class="ctl">Kéo bên trái để chạy · Tự động bắn · WASD / Q / E / R / 1-2-3</div>
+  <div id="title"><div>Phố Hội · Đêm Rằm</div><h1>Đèn Lồng Cuối Cùng</h1></div>
+  <div id="dlg" class="panel"><div class="av" id="dA">Đ</div><div style="flex:1"><div id="dN">Ông Đồ</div><div id="dT"></div><div id="dC">Chạm để tiếp tục</div></div></div>
+  <div id="lvl" class="ov"><h2>THĂNG CẤP!</h2><p>Chọn một phúc lành của Linh Thần</p><div id="cards"></div></div>
+  <div id="end" class="ov"><h2 id="eT">Kết thúc</h2><p id="eP"></p><div class="stats" id="eS"></div><button class="big-btn" id="eB">Chơi lại</button></div>
+</div>
+
+<script type="module">
+import * as THREE from 'https://esm.sh/three@0.170.0';
+
+const $ = id => document.getElementById(id);
+const V3 = THREE.Vector3;
+const rand = (a, b) => a + Math.random() * (b - a);
+let seed = 20261129;
+const srand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const TAU = Math.PI * 2;
+
+// ================= RENDERER / SCENE =================
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+$('game').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const FOG_DARK = new THREE.Color(0x0a0618), FOG_LIGHT = new THREE.Color(0x1b2246);
+scene.background = FOG_DARK.clone();
+scene.fog = new THREE.FogExp2(0x0a0618, 0.017);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 400);
+
+const hemi = new THREE.HemisphereLight(0x7c86ff, 0x1a1426, 0.8);
+scene.add(hemi);
+const moonLight = new THREE.DirectionalLight(0xb8b0ff, 0.9);
+moonLight.castShadow = true;
+moonLight.shadow.mapSize.set(1024, 1024);
+Object.assign(moonLight.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 140 });
+moonLight.shadow.bias = -0.0006;
+scene.add(moonLight, moonLight.target);
+
+const G = {
+  sph: new THREE.SphereGeometry(1, 14, 10),
+  ico: new THREE.IcosahedronGeometry(1, 0),
+  oct: new THREE.OctahedronGeometry(1, 0),
+  box: new THREE.BoxGeometry(1, 1, 1),
+  cyl: new THREE.CylinderGeometry(1, 1, 1, 12),
+  cone: new THREE.ConeGeometry(1, 1, 12),
+  cone4: new THREE.ConeGeometry(1, 1, 4),
+  ring: new THREE.RingGeometry(0.86, 1, 56),
+  arrow: new THREE.BoxGeometry(0.1, 0.1, 1.2),
+  caps: new THREE.CapsuleGeometry(1, 1.4, 4, 12),
+};
+G.cone4.rotateY(Math.PI / 4);
+const mc = {};
+const lam = (c, e = 0) => mc['l' + c + '_' + e] ||= new THREE.MeshLambertMaterial({ color: c, emissive: e });
+const basic = c => mc['b' + c] ||= new THREE.MeshBasicMaterial({ color: c });
+
+function part(geo, mat, sx, sy, sz, x, y, z, parent, shadow = true) {
+  const m = new THREE.Mesh(geo, mat);
+  m.scale.set(sx, sy, sz); m.position.set(x, y, z);
+  m.castShadow = shadow; m.receiveShadow = shadow;
+  parent.add(m); return m;
+}
+
+// ================= MAP =================
+const MAP = 76;
+const colliders = [];
+const addCol = (minX, maxX, minZ, maxZ, shots = true) => colliders.push({ minX, maxX, minZ, maxZ, shots });
+const houseRects = [];
+const RIVER = { z0: 26, z1: 32 };
+const BRIDGES = [-24, 20];
+const LANTERNS = [
+  { name: 'Đèn Hồ Sen', x: 33, z: -8 },
+  { name: 'Đèn Chợ Đêm', x: -34, z: -26 },
+  { name: 'Đèn Đình Làng', x: 4, z: -46 },
+  { name: 'Đèn Chùa Cầu', x: 32, z: 44 },
+  { name: 'Đèn Cây Đa', x: -40, z: 46 },
+];
+
+function flat(w, d, mat, x, z, y) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); return m;
+}
+flat(200, 200, lam(0x22301d), 0, 0, 0);
+const road = lam(0x4a4038);
+flat(152, 8, road, 0, 0, 0.02);
+flat(8, 76, road, 0, -38, 0.021);
+flat(8, 76, road, BRIDGES[0], 38, 0.022);
+flat(8, 76, road, BRIDGES[1], 38, 0.023);
+const plaza = new THREE.Mesh(new THREE.CircleGeometry(13, 48), lam(0x5b5248));
+plaza.rotation.x = -Math.PI / 2; plaza.position.y = 0.03; plaza.receiveShadow = true; scene.add(plaza);
+
+// River + bridges
+const water = flat(130, RIVER.z1 - RIVER.z0, new THREE.MeshLambertMaterial({ color: 0x1b3d6c, emissive: 0x08183a }), 0, (RIVER.z0 + RIVER.z1) / 2, 0.04);
+addCol(-80, BRIDGES[0] - 3, RIVER.z0, RIVER.z1, false);
+addCol(BRIDGES[0] + 3, BRIDGES[1] - 3, RIVER.z0, RIVER.z1, false);
+addCol(BRIDGES[1] + 3, 80, RIVER.z0, RIVER.z1, false);
+for (const bx of BRIDGES) {
+  const g = new THREE.Group(); g.position.set(bx, 0, 29); scene.add(g);
+  part(G.box, lam(0x6b4423), 6.4, 0.3, 9, 0, 0.15, 0, g);
+  for (const s of [-1, 1]) {
+    part(G.box, lam(0x8a2c1c), 0.2, 0.6, 9, 3.1 * s, 0.6, 0, g);
+    for (const zz of [-4.2, 4.2]) {
+      part(G.cyl, lam(0x9b2d1f), 0.18, 2.6, 0.18, 3.1 * s, 1.3, zz, g);
+      part(G.sph, lam(0xff3b30, 0xc0201a), 0.3, 0.4, 0.3, 3.1 * s, 2.7, zz, g, false);
+    }
+  }
+}
+
+// Lotus pond near lantern 1
+const pond = new THREE.Mesh(new THREE.CircleGeometry(5, 36), new THREE.MeshLambertMaterial({ color: 0x1d4a6e, emissive: 0x0a1c33 }));
+pond.rotation.x = -Math.PI / 2; pond.position.set(46, 0.05, -18); scene.add(pond);
+for (let i = 0; i < 9; i++) {
+  const a = srand() * TAU, r = srand() * 4;
+  part(G.cyl, lam(0x2f7a3a), 0.6, 0.04, 0.6, 46 + Math.cos(a) * r, 0.08, -18 + Math.sin(a) * r, scene, false);
+  part(G.cone, lam(0xff8fb8, 0x5a1030), 0.22, 0.35, 0.22, 46 + Math.cos(a) * r, 0.25, -18 + Math.sin(a) * r, scene, false);
+}
+
+// Central altar (Đàn Tế Trăng)
+{
+  const g = new THREE.Group(); scene.add(g);
+  part(G.cyl, lam(0x6d655b), 6.5, 0.12, 6.5, 0, 0.06, 0, g);
+  for (const [px, pz] of [[-5, -5], [5, -5], [-5, 5], [5, 5]]) {
+    part(G.cyl, lam(0x9b2d1f), 0.45, 5.5, 0.45, px, 2.75, pz, g);
+    part(G.box, lam(0x3a2a1a), 1.2, 0.4, 1.2, px, 5.6, pz, g);
+    addCol(px - 0.6, px + 0.6, pz - 0.6, pz + 0.6);
+  }
+  part(G.box, lam(0x5a2018), 11.2, 0.35, 0.5, 0, 5.4, -5, g);
+  part(G.box, lam(0x5a2018), 11.2, 0.35, 0.5, 0, 5.4, 5, g);
+  part(G.box, lam(0x5a2018), 0.5, 0.35, 11.2, -5, 5.4, 0, g);
+  part(G.box, lam(0x5a2018), 0.5, 0.35, 11.2, 5, 5.4, 0, g);
+}
+
+// Houses (Hội An yellow walls, tiled roofs)
+const WALLS = [0xd9a63e, 0xe2b04a, 0xc98f2e, 0xe8c066, 0xcf9a3a];
+const ROOFS = [0x7a2a1c, 0x6b2418, 0x8a3420, 0x5a3a2a];
+function clearZone(x, z, m) {
+  if (Math.abs(z) < 4 + m) return false;
+  if (Math.abs(x) < 4 + m && z < 0) return false;
+  for (const bx of BRIDGES) if (Math.abs(x - bx) < 4 + m && z > 0) return false;
+  if (z > RIVER.z0 - 2 - m && z < RIVER.z1 + 2 + m) return false;
+  if (Math.hypot(x, z) < 14 + m) return false;
+  for (const L of LANTERNS) if (Math.hypot(x - L.x, z - L.z) < 8 + m) return false;
+  if (Math.hypot(x - 46, z + 18) < 6 + m) return false;
+  return true;
+}
+for (let gx = -68; gx <= 68; gx += 12.5) {
+  for (let gz = -68; gz <= 68; gz += 12.5) {
+    const x = gx + (srand() - 0.5) * 3, z = gz + (srand() - 0.5) * 3;
+    if (srand() < 0.22 || !clearZone(x, z, 3.5)) continue;
+    const w = 5 + srand() * 3, d = 4.5 + srand() * 2.5, h = 2.8 + srand() * 1.6;
+    const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+    part(G.box, lam(WALLS[Math.floor(srand() * WALLS.length)]), w, h, d, 0, h / 2, 0, g);
+    const roof = part(G.cone4, lam(ROOFS[Math.floor(srand() * ROOFS.length)]), Math.SQRT1_2 * w * 1.12, 1.6 + srand() * 0.6, Math.SQRT1_2 * d * 1.12, 0, h + 0.8, 0, g);
+    part(G.box, lam(0x3b2414), 1, 1.8, 0.1, 0, 0.9, d / 2 + 0.02, g, false);
+    part(G.box, lam(0x274a3a), 0.9, 0.7, 0.1, w / 4, h * 0.62, d / 2 + 0.02, g, false);
+    part(G.box, lam(0x274a3a), 0.9, 0.7, 0.1, -w / 4, h * 0.62, d / 2 + 0.02, g, false);
+    if (srand() < 0.7) part(G.sph, lam(0xff3b30, 0xd02a1a), 0.32, 0.42, 0.32, w / 2 - 0.6, h * 0.55, d / 2 + 0.4, g, false);
+    addCol(x - w / 2, x + w / 2, z - d / 2, z + d / 2);
+    houseRects.push([x - w / 2, z - d / 2, w, d]);
+  }
+}
+
+// Trees
+const treeSpots = [];
+function tree(x, z, s = 1, collide = true) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  part(G.cyl, lam(0x4a3020), 0.22 * s, 2 * s, 0.22 * s, 0, s, 0, g);
+  const leaf = lam([0x1f4d2b, 0x245a30, 0x1a4226][Math.floor(srand() * 3)]);
+  part(G.ico, leaf, 1.5 * s, 1.3 * s, 1.5 * s, 0, 2.6 * s, 0, g);
+  part(G.ico, leaf, 1.1 * s, 1 * s, 1.1 * s, 0.4 * s, 3.5 * s, 0.2 * s, g);
+  if (collide) addCol(x - 0.5 * s, x + 0.5 * s, z - 0.5 * s, z + 0.5 * s);
+  treeSpots.push([x, z]);
+}
+const insideHouse = (x, z, m) => colliders.some(c => x > c.minX - m && x < c.maxX + m && z > c.minZ - m && z < c.maxZ + m);
+for (let i = 0; i < 60; i++) {
+  const x = (srand() - 0.5) * 108, z = (srand() - 0.5) * 108;
+  if (!clearZone(x, z, 1) || insideHouse(x, z, 2)) continue;
+  tree(x, z, 0.8 + srand() * 0.5);
+}
+for (let i = 0; i < 90; i++) {
+  const a = srand() * TAU, r = 62 + srand() * 14;
+  tree(Math.cos(a) * r, Math.sin(a) * r, 1 + srand() * 0.8, false);
+}
+// Giant banyan (Cây Đa) near lantern 5
+tree(-46, 52, 2.4, true);
+
+// Boundary walls
+const wallM = lam(0x4f4a44);
+for (const s of [-1, 1]) {
+  part(G.box, wallM, MAP * 2 + 4, 1.4, 1, 0, 0.7, (MAP + 1.5) * s, scene);
+  part(G.box, wallM, 1, 1.4, MAP * 2 + 4, (MAP + 1.5) * s, 0.7, 0, scene);
+}
+
+// Hanging lantern strings over the main road
+for (let x = -52; x <= 52; x += 4) {
+  if (Math.abs(x) < 13) continue;
+  for (const s of [-1, 1]) part(G.sph, lam(x % 8 === 0 ? 0xff3b30 : 0xffa630, x % 8 === 0 ? 0xc81e14 : 0xc87010), 0.28, 0.36, 0.28, x, 3.8 + Math.sin(x) * 0.2, 3.9 * s, scene, false);
+}
+
+// Sky: moon + stars
+const moonMat = new THREE.MeshBasicMaterial({ color: 0x4a1030, fog: false });
+const moon = new THREE.Mesh(G.sph, moonMat); moon.scale.setScalar(9); scene.add(moon);
+const haloMat = new THREE.MeshBasicMaterial({ color: 0x5a1040, transparent: true, opacity: 0.18, fog: false, depthWrite: false });
+const halo = new THREE.Mesh(G.sph, haloMat); halo.scale.setScalar(14); scene.add(halo);
+{
+  const pts = [];
+  for (let i = 0; i < 900; i++) {
+    const a = Math.random() * TAU, b = Math.random() * 0.45 + 0.08, r = 180;
+    pts.push(Math.cos(a) * Math.cos(b) * r, Math.sin(b) * r, Math.sin(a) * Math.cos(b) * r);
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  const stars = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.2, fog: false, transparent: true, opacity: 0.8 }));
+  scene.add(stars);
+}
+
+// Lantern altars
+const lanternLights = [];
+for (const L of LANTERNS) {
+  const g = new THREE.Group(); g.position.set(L.x, 0, L.z); scene.add(g);
+  part(G.cyl, lam(0x6d655b), 1.3, 0.6, 1.3, 0, 0.3, 0, g);
+  part(G.cyl, lam(0x3a2a1a), 0.12, 3, 0.12, 0, 2, 0, g);
+  L.mat = new THREE.MeshLambertMaterial({ color: 0x5a1a14, emissive: 0x120404 });
+  L.body = part(G.sph, L.mat, 0.85, 1.1, 0.85, 0, 3.9, 0, g);
+  part(G.cyl, lam(0xd4a63a), 0.5, 0.15, 0.5, 0, 5, 0, g);
+  part(G.cyl, lam(0xd4a63a), 0.5, 0.15, 0.5, 0, 2.8, 0, g);
+  L.flame = part(G.ico, basic(0xffe08a), 0.3, 0.5, 0.3, 0, 3.9, 0, g, false);
+  L.flame.visible = false;
+  L.ringMat = new THREE.MeshBasicMaterial({ color: 0x66e0ff, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
+  L.ring = new THREE.Mesh(G.ring, L.ringMat); L.ring.rotation.x = -Math.PI / 2; L.ring.position.set(L.x, 0.08, L.z); L.ring.scale.setScalar(5); scene.add(L.ring);
+  const pl = new THREE.PointLight(0xffa64d, 0, 34, 1.2); pl.position.set(L.x, 4.5, L.z); scene.add(pl); L.light = pl;
+  addCol(L.x - 1.2, L.x + 1.2, L.z - 1.2, L.z + 1.2);
+}
+const districtLights = [];
+for (let i = 0; i < LANTERNS.length; i++) {
+  const L = LANTERNS[i];
+  const offsets = [[-8, -4], [8, 4], [-5, 8]];
+  for (const [ox, oz] of offsets) {
+    const x = L.x + ox, z = L.z + oz, pole = new THREE.Group();
+    pole.position.set(x, 0, z); scene.add(pole);
+    part(G.cyl, lam(0x40352b), 0.12, 3.4, 0.12, 0, 1.7, 0, pole);
+    part(G.cyl, lam(0x6d5440), 0.55, 0.13, 0.55, 0, 3.38, 0, pole);
+    const bulbMat = new THREE.MeshLambertMaterial({ color: 0x5a3218, emissive: 0x120804 });
+    part(G.sph, bulbMat, 0.32, 0.42, 0.32, 0, 3.05, 0, pole, false);
+    const light = new THREE.PointLight(0xffbd68, 0, 17, 1.8);
+    light.position.set(x, 3.1, z); scene.add(light);
+    districtLights.push({ district: i, light, bulbMat, phase: rand(0, TAU) });
+  }
+}
+const brazier = new THREE.PointLight(0xb05cff, 3, 26, 1.2); brazier.position.set(0, 3, 0); scene.add(brazier);
+
+// Minimap static layer
+const mmCanvas = $('mm'), mm = mmCanvas.getContext('2d');
+const MMS = 248, MM_EXTENT = 84, mmScale = MMS / (MM_EXTENT * 2);
+const toMM = (x, z) => [(x + MM_EXTENT) * mmScale, (z + MM_EXTENT) * mmScale];
+const mmStatic = document.createElement('canvas'); mmStatic.width = mmStatic.height = MMS;
+{
+  const c = mmStatic.getContext('2d');
+  c.fillStyle = '#1a2416'; c.fillRect(0, 0, MMS, MMS);
+  c.fillStyle = '#3e362f';
+  c.fillRect(...toMM(-76, -4), 152 * mmScale, 8 * mmScale);
+  c.fillRect(...toMM(-4, -76), 8 * mmScale, 76 * mmScale);
+  for (const bx of BRIDGES) c.fillRect(...toMM(bx - 4, 0), 8 * mmScale, 76 * mmScale);
+  c.fillStyle = '#25507f'; c.fillRect(...toMM(-80, RIVER.z0), 160 * mmScale, 6 * mmScale);
+  c.fillStyle = '#6b4423'; for (const bx of BRIDGES) c.fillRect(...toMM(bx - 3, RIVER.z0), 6 * mmScale, 6 * mmScale);
+  c.fillStyle = '#b48a3a'; for (const [x, z, w, d] of houseRects) c.fillRect(...toMM(x, z), w * mmScale, d * mmScale);
+  c.fillStyle = '#5b5248'; c.beginPath(); c.arc(...toMM(0, 0), 13 * mmScale, 0, TAU); c.fill();
+}
+
+// ================= HEROES =================
+const HERO_DEFS = [
+  { id: 'giong', name: 'Thánh Gióng', role: 'Chiến Binh · Cận chiến', color: '#ff7a2f', hex: 0xff7a2f, ch: 'G', hp: 170, speed: 8.6,
+    atk: { rate: 0.52, dmg: 38, color: 0xff7a2f, kind: 'melee' },
+    s1: { name: 'Thiên Mã Xung', cd: 5 }, s2: { name: 'Roi Tre Lửa', cd: 10 } },
+  { id: 'nothan', name: 'An Dương Vương', role: 'Xạ Thủ Nỏ Thần', color: '#ffd84a', hex: 0xffd84a, ch: 'A', hp: 115, speed: 9.6,
+    atk: { rate: 0.19, dmg: 15, speed: 46, life: 0.55, pierce: 0, size: 0.22, color: 0xffe066, splash: 0, kind: 'arrow' },
+    s1: { name: 'Tam Liên Tiễn', cd: 4 }, s2: { name: 'Nỏ Thần Kim Quy', cd: 12 } },
+  { id: 'sontinh', name: 'Sơn Tinh', role: 'Pháp Sư Núi Tản', color: '#5dd39e', hex: 0x5dd39e, ch: 'S', hp: 135, speed: 8.2,
+    atk: { rate: 0.55, dmg: 30, speed: 22, life: 0.9, pierce: 0, size: 0.45, color: 0x8be0a0, splash: 3, kind: 'ball' },
+    s1: { name: 'Dựng Núi', cd: 8 }, s2: { name: 'Hộ Sơn', cd: 14 } },
+];
+
+function addLegs(g, mat) {
+  const L = [];
+  for (const s of [-1, 1]) { const p = new THREE.Group(); p.position.set(0.2 * s, 0.72, 0); part(G.box, mat, 0.24, 0.72, 0.26, 0, -0.36, 0, p); g.add(p); L.push(p); }
+  g.userData.legs = L;
+}
+function feetRing(g, color) {
+  const m = new THREE.Mesh(G.ring, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.7, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.07; m.scale.setScalar(1.1); g.add(m);
+}
+const skin = lam(0xe8b98a);
+function makeHero(id) {
+  const g = new THREE.Group();
+  if (id === 'giong') {
+    const armor = lam(0x3b3f4a), gold = lam(0xd4a63a, 0x3a2800);
+    addLegs(g, lam(0x24262d));
+    part(G.caps, armor, 0.42, 0.4, 0.42, 0, 1.28, 0, g);
+    part(G.cyl, gold, 0.45, 0.1, 0.45, 0, 1.02, 0, g);
+    part(G.box, lam(0xb3261e), 0.72, 1.1, 0.06, 0, 1.35, -0.42, g);
+    part(G.sph, skin, 0.3, 0.3, 0.3, 0, 2.12, 0, g);
+    part(G.cone, gold, 0.34, 0.5, 0.34, 0, 2.5, 0, g);
+    const st = new THREE.Group(); st.position.set(0.58, 1.3, 0.25); st.rotation.x = 0.35;
+    part(G.cyl, lam(0x6b6f78), 0.05, 2.4, 0.05, 0, 0, 0, st);
+    part(G.ico, basic(0xff8a2a), 0.22, 0.34, 0.22, 0, 1.25, 0, st, false);
+    g.add(st);
+  } else if (id === 'nothan') {
+    addLegs(g, lam(0x1d3b3a));
+    part(G.caps, lam(0x2a9d8f), 0.38, 0.4, 0.38, 0, 1.28, 0, g);
+    part(G.cyl, lam(0xd4a63a), 0.4, 0.1, 0.4, 0, 1.02, 0, g);
+    part(G.sph, skin, 0.3, 0.3, 0.3, 0, 2.12, 0, g);
+    part(G.cone, lam(0xe9d8a6), 0.78, 0.38, 0.78, 0, 2.44, 0, g);
+    const cb = new THREE.Group(); cb.position.set(0.3, 1.35, 0.5);
+    part(G.box, lam(0x6b4423), 0.12, 0.12, 0.95, 0, 0, 0, cb);
+    part(G.box, lam(0xffd84a, 0x4a3a00), 1.1, 0.08, 0.1, 0, 0, 0.38, cb);
+    g.add(cb);
+  } else {
+    addLegs(g, lam(0x1e3a2a));
+    part(G.cone, lam(0x245c3c), 0.62, 1.15, 0.62, 0, 0.62, 0, g);
+    part(G.caps, lam(0x2f7d4f), 0.38, 0.38, 0.38, 0, 1.4, 0, g);
+    part(G.sph, skin, 0.3, 0.3, 0.3, 0, 2.15, 0, g);
+    const beard = part(G.cone, lam(0xeeeeee), 0.16, 0.45, 0.16, 0, 1.85, 0.24, g); beard.rotation.x = Math.PI;
+    part(G.cone, lam(0x6b4f2a), 0.3, 0.85, 0.3, 0, 2.75, 0, g);
+    part(G.cyl, lam(0x5a3a1e), 0.06, 2.8, 0.06, 0.6, 1.4, 0.2, g);
+    part(G.ico, basic(0x7dffb0), 0.22, 0.22, 0.22, 0.6, 2.9, 0.2, g, false);
+  }
+  feetRing(g, HERO_DEFS.find(h => h.id === id).hex);
+  return g;
+}
+
+const teamG = new THREE.Group(); scene.add(teamG);
+const team = { pos: new V3(0, 0, 9), face: Math.PI, active: 0, swapCd: 0, atkT: 0, dashT: 0, dashDir: new V3(), dashHit: new Set(), invT: 0, shieldT: 0, kimquyT: 0, aim: new V3(0, 0, -1), walk: 0, heroes: [] };
+for (const d of HERO_DEFS) {
+  const model = makeHero(d.id); model.visible = false; teamG.add(model);
+  team.heroes.push({ def: d, model, max: d.hp, hp: d.hp, dead: false, cd1: 0, cd2: 0 });
+}
+const shield = new THREE.Mesh(G.sph, new THREE.MeshBasicMaterial({ color: 0x7dffb0, transparent: true, opacity: 0.22, depthWrite: false }));
+shield.scale.setScalar(1.7); shield.position.y = 1.2; shield.visible = false; teamG.add(shield);
+const guide = new THREE.Group();
+{ const c = new THREE.Mesh(G.cone, basic(0x66e0ff)); c.scale.set(0.35, 1.1, 0.2); c.rotation.x = Math.PI / 2; guide.add(c); }
+scene.add(guide);
+
+// ================= STATE =================
+const S = { mode: 'dialog', t: 0, ng: 1, lit: 0, target: 0, channel: 0, kills: 0, level: 1, xp: 0, xpNeed: 12, mods: null, upLv: {}, boss: null, bossSpawned: false, spawnT: 1, auraT: 0, boltT: 0, nightTime: 0, won: false };
+const freshMods = () => ({ dmg: 1, rate: 1, speed: 1, cd: 1, skill: 1, proj: 0, killHeal: 0, orbs: 0, bolt: 0, hp: 0, magnet: 1 });
+S.mods = freshMods();
+
+const enemies = [], pshots = [], eshots = [], gems = [], parts = [], fx = [], skyLanterns = [], orbMeshes = [];
+
+// ================= HUD: team cards =================
+const cards = HERO_DEFS.map((d, i) => {
+  const el = document.createElement('div'); el.className = 'hc panel';
+  el.innerHTML = `<div class="av" style="background:${d.color}">${d.ch}</div><div class="hi"><div class="hn">${d.name}</div><div class="hr">${d.role}</div><div class="bar"><i></i></div></div>`;
+  el.addEventListener('pointerdown', e => { e.stopPropagation(); if (S.mode === 'play') switchHero(i, false); });
+  $('team').appendChild(el);
+  return { el, bar: el.querySelector('.bar>i') };
+});
+
+// ================= FX helpers =================
+const nums = [];
+for (let i = 0; i < 44; i++) { const el = document.createElement('div'); el.className = 'num'; $('nums').appendChild(el); nums.push({ el, t: 0, on: false, p: new V3() }); }
+let numIdx = 0;
+function popNum(p, text, cls = '', y = 2) {
+  const n = nums[numIdx++ % nums.length];
+  n.on = true; n.t = 0; n.p.set(p.x + rand(-0.4, 0.4), y, p.z); n.el.textContent = text; n.el.className = 'num ' + cls; n.el.style.display = 'block';
+}
+const tmp = new V3();
+function updNums(dt) {
+  for (const n of nums) {
+    if (!n.on) continue;
+    n.t += dt;
+    if (n.t > 0.85) { n.on = false; n.el.style.display = 'none'; continue; }
+    tmp.copy(n.p); tmp.y += n.t * 2.4; tmp.project(camera);
+    const x = (tmp.x * 0.5 + 0.5) * innerWidth, y = (-tmp.y * 0.5 + 0.5) * innerHeight;
+    n.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${1 + Math.max(0, 0.25 - n.t) * 2})`;
+    n.el.style.opacity = String(1 - n.t / 0.85);
+  }
+}
+function burst(p, color, n = 8, spd = 6, life = 0.5, size = 0.15, y = null) {
+  for (let i = 0; i < n; i++) {
+    if (parts.length > 260) { const o = parts.shift(); scene.remove(o.m); }
+    const m = new THREE.Mesh(G.ico, basic(color));
+    m.position.set(p.x, y ?? (p.y || 1.2), p.z); m.scale.setScalar(size * rand(0.6, 1.4)); scene.add(m);
+    parts.push({ m, v: new V3(rand(-1, 1), rand(0.2, 1.4), rand(-1, 1)).normalize().multiplyScalar(spd * rand(0.4, 1)), t: life, life, s: m.scale.x });
+  }
+}
+function ringFx(p, r, color, dur = 0.45) {
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false });
+  const m = new THREE.Mesh(G.ring, mat); m.rotation.x = -Math.PI / 2; m.position.set(p.x, 0.15, p.z); scene.add(m);
+  fx.push({ m, t: 0, dur, upd: k => { m.scale.setScalar(0.4 + k * r); mat.opacity = 0.9 * (1 - k); } });
+}
+function spikeFx(x, z, delay) {
+  const m = new THREE.Mesh(G.cone, lam(0x7a6040, 0x1a2a10)); m.castShadow = true;
+  m.scale.set(0.7, 2.4, 0.7); m.position.set(x, -2, z); scene.add(m);
+  fx.push({ m, t: -delay, dur: 1.1, upd: k => { m.position.y = k < 0 ? -2 : k < 0.15 ? -1.2 + k / 0.15 * 2.4 : k > 0.75 ? 1.2 - (k - 0.75) / 0.25 * 3.4 : 1.2; } });
+}
+function boltFx(x, z) {
+  const mat = new THREE.MeshBasicMaterial({ color: 0xbfeaff, transparent: true, opacity: 1, depthWrite: false });
+  const m = new THREE.Mesh(G.box, mat); m.scale.set(0.3, 16, 0.3); m.position.set(x, 8, z); scene.add(m);
+  fx.push({ m, t: 0, dur: 0.22, upd: k => { mat.opacity = 1 - k; m.scale.x = m.scale.z = 0.3 + k * 0.6; } });
+  burst({ x, y: 0.5, z }, 0xbfeaff, 8, 7, 0.35, 0.12, 0.5);
+}
+
+// ================= COLLISION =================
+function resolve(p, r) {
+  for (const c of colliders) {
+    if (p.x < c.minX - r || p.x > c.maxX + r || p.z < c.minZ - r || p.z > c.maxZ + r) continue;
+    const cx = Math.max(c.minX, Math.min(p.x, c.maxX)), cz = Math.max(c.minZ, Math.min(p.z, c.maxZ));
+    const dx = p.x - cx, dz = p.z - cz, d2 = dx * dx + dz * dz;
+    if (d2 >= r * r) continue;
+    if (d2 > 1e-8) { const d = Math.sqrt(d2); p.x += dx / d * (r - d); p.z += dz / d * (r - d); }
+    else {
+      const l = p.x - c.minX, rr = c.maxX - p.x, t = p.z - c.minZ, b = c.maxZ - p.z, m = Math.min(l, rr, t, b);
+      if (m === l) p.x = c.minX - r; else if (m === rr) p.x = c.maxX + r; else if (m === t) p.z = c.minZ - r; else p.z = c.maxZ + r;
+    }
+  }
+  p.x = Math.max(-MAP, Math.min(MAP, p.x)); p.z = Math.max(-MAP, Math.min(MAP, p.z));
+}
+const blocked = p => colliders.some(c => c.shots && p.x > c.minX && p.x < c.maxX && p.z > c.minZ && p.z < c.maxZ);
+
+// ================= ENEMIES =================
+const EN = {
+  ghost: { hp: 42, speed: 5.3, r: 0.6, dmg: 9, xp: 1, h: 2.4, col: 0x9b5cff },
+  wisp: { hp: 32, speed: 4.4, r: 0.55, dmg: 9, xp: 2, h: 2.4, col: 0x66ffd0 },
+  brute: { hp: 280, speed: 3.3, r: 1.1, dmg: 22, xp: 6, h: 3.6, col: 0xff5a3c },
+};
+function makeEnemyModel(type) {
+  const g = new THREE.Group(); let mat, em;
+  if (type === 'ghost') {
+    em = 0x1d0736; mat = new THREE.MeshLambertMaterial({ color: 0x2b1846, emissive: em });
+    part(G.caps, mat, 0.48, 0.4, 0.48, 0, 1.35, 0, g);
+    const t = part(G.cone, mat, 0.5, 0.9, 0.5, 0, 0.5, 0, g); t.rotation.x = Math.PI;
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.09, 7, 24), new THREE.MeshBasicMaterial({ color: 0x8757be, transparent: true, opacity: 0.72 }));
+    collar.rotation.x = Math.PI / 2; collar.position.y = 1.05; g.add(collar);
+    for (const s of [-1, 1]) {
+      part(G.sph, basic(0xff3366), 0.09, 0.09, 0.09, 0.17 * s, 1.65, 0.42, g, false);
+      const wispArm = part(G.cone, mat, 0.16, 0.72, 0.16, 0.62 * s, 1.05, 0, g); wispArm.rotation.z = -0.8 * s;
+    }
+  } else if (type === 'wisp') {
+    em = 0x2aa882; mat = new THREE.MeshLambertMaterial({ color: 0x66ffd0, emissive: em });
+    part(G.sph, mat, 0.38, 0.38, 0.38, 0, 1.6, 0, g, false);
+    const h = new THREE.Mesh(G.sph, new THREE.MeshBasicMaterial({ color: 0x66ffd0, transparent: true, opacity: 0.25, depthWrite: false }));
+    h.scale.setScalar(0.7); h.position.y = 1.6; g.add(h);
+    const tail = part(G.cone, new THREE.MeshBasicMaterial({ color: 0x33ccaa, transparent: true, opacity: 0.5 }), 0.3, 0.9, 0.3, 0, 1.6, -0.55, g, false); tail.rotation.x = -Math.PI / 2;
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.045, 6, 28), basic(0x9affdf));
+    halo.rotation.x = Math.PI / 2; halo.position.y = 1.6; g.add(halo);
+    for (let i = 0; i < 3; i++) { const mote = part(G.ico, basic(0xcaffee), 0.1, 0.1, 0.1, Math.cos(i / 3 * TAU) * 0.82, 1.6, Math.sin(i / 3 * TAU) * 0.82, g, false); mote.rotation.set(0.4, i, 0.7); }
+  } else if (type === 'brute') {
+    em = 0x200008; mat = new THREE.MeshLambertMaterial({ color: 0x4a1020, emissive: em });
+    part(G.box, mat, 0.5, 0.9, 0.5, -0.4, 0.45, 0, g); part(G.box, mat, 0.5, 0.9, 0.5, 0.4, 0.45, 0, g);
+    part(G.caps, mat, 0.85, 0.62, 0.85, 0, 1.95, 0, g);
+    part(G.box, lam(0x741b2a, 0x26020b), 0.84, 0.46, 0.18, 0, 1.92, 0.77, g);
+    part(G.ico, basic(0xff7654), 0.18, 0.22, 0.12, 0, 1.95, 0.9, g, false);
+    for (const s of [-1, 1]) {
+      const hn = part(G.cone, lam(0xe8dcc0), 0.18, 0.7, 0.18, 0.45 * s, 3.25, 0, g); hn.rotation.z = -0.4 * s;
+      part(G.sph, mat, 0.38, 0.38, 0.38, 1.05 * s, 1.5, 0.2, g);
+      part(G.box, lam(0x6b2432), 0.58, 0.4, 0.72, 0.86 * s, 2.1, 0.05, g);
+      part(G.sph, basic(0xffd84a), 0.12, 0.12, 0.12, 0.28 * s, 2.55, 0.8, g, false);
+    }
+  } else {
+    em = 0x220a40; mat = new THREE.MeshLambertMaterial({ color: 0x1c0f30, emissive: em });
+    part(G.cone, mat, 2, 3.4, 2, 0, 1.7, 0, g);
+    part(G.caps, mat, 1.3, 0.85, 1.3, 0, 3.4, 0, g);
+    part(G.sph, mat, 0.95, 0.95, 0.95, 0, 5.3, 0, g);
+    for (const s of [-1, 1]) {
+      part(G.sph, basic(0xd06bff), 0.18, 0.14, 0.18, 0.35 * s, 5.4, 0.82, g, false);
+      part(G.sph, mat, 0.6, 0.6, 0.6, 1.9 * s, 3.4, 0.4, g);
+    }
+    const cr = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.22, 8, 28, Math.PI * 1.35), new THREE.MeshBasicMaterial({ color: 0xffcf6b }));
+    cr.position.y = 6.7; cr.rotation.z = Math.PI * 0.82; g.add(cr);
+  }
+  return { g, mat, em };
+}
+const diffMult = () => (1 + 0.32 * S.lit) * (1 + 0.85 * (S.ng - 1));
+function spawnEnemy(type, x, z) {
+  if (x === undefined) {
+    let ok = false;
+    for (let k = 0; k < 10 && !ok; k++) {
+      const a = Math.random() * TAU, r = rand(24, 31);
+      x = Math.max(-MAP + 2, Math.min(MAP - 2, team.pos.x + Math.cos(a) * r));
+      z = Math.max(-MAP + 2, Math.min(MAP - 2, team.pos.z + Math.sin(a) * r));
+      ok = !insideHouse(x, z, 1) && !(z > RIVER.z0 - 1 && z < RIVER.z1 + 1) && !LANTERNS.some(L => L.lit && Math.hypot(x - L.x, z - L.z) < 11) && Math.hypot(x - team.pos.x, z - team.pos.z) > 18;
+    }
+    if (!ok) return;
+  }
+  const d = EN[type], { g, mat, em } = makeEnemyModel(type);
+  g.position.set(x, 0, z); scene.add(g);
+  const hp = d.hp * diffMult();
+  enemies.push({ type, g, mat, em, hp, max: hp, r: d.r, speed: d.speed * (1 + 0.06 * (S.ng - 1)), dmg: d.dmg * (1 + 0.15 * S.lit) * (1 + 0.4 * (S.ng - 1)), xp: d.xp, h: d.h, col: d.col, atkT: rand(0.5, 1.5), stun: 0, kb: new V3(), flash: 0, ph: Math.random() * 10, orbT: 0, dead: false });
+  burst({ x, y: 1, z }, 0x6a2cff, 6, 4, 0.5, 0.15);
+}
+function spawnBoss() {
+  const { g, mat, em } = makeEnemyModel('boss');
+  g.position.set(0, 0, 0); scene.add(g);
+  const hp = 4200 * (1 + 0.9 * (S.ng - 1));
+  const b = { type: 'boss', g, mat, em, hp, max: hp, r: 2.2, speed: 4.4, dmg: 18, xp: 60, h: 7.5, col: 0xb04cff, atkT: 1, stun: 0, kb: new V3(), flash: 0, ph: 0, orbT: 0, dead: false, pt: 2.5, pi: 0, dashT: 0, dd: new V3() };
+  enemies.push(b); S.boss = b; S.bossSpawned = true;
+  ringFx(g.position, 14, 0xb04cff, 1); burst({ x: 0, y: 3, z: 0 }, 0xb04cff, 40, 12, 1, 0.25);
+  $('boss').style.display = 'block';
+}
+function hurtEnemy(e, dmg, kx = 0, kz = 0, kb = 0, silent = false) {
+  if (e.dead) return;
+  const crit = !silent && Math.random() < 0.12;
+  const d = Math.max(1, Math.round(dmg * (crit ? 2 : 1)));
+  e.hp -= d; e.flash = 0.08;
+  if (kb && e.type !== 'boss') { const l = Math.hypot(kx, kz) || 1; e.kb.x += kx / l * kb; e.kb.z += kz / l * kb; }
+  if (!silent) popNum(e.g.position, d, crit ? 'crit' : '', e.h);
+  if (e.hp <= 0) killEnemy(e);
+}
+function killEnemy(e) {
+  e.dead = true; scene.remove(e.g);
+  burst({ x: e.g.position.x, y: 1.3, z: e.g.position.z }, e.col, e.type === 'boss' ? 60 : 12, e.type === 'boss' ? 14 : 7, 0.7, 0.2);
+  S.kills++;
+  if (S.mods.killHeal) heal(team.heroes[team.active], S.mods.killHeal, false);
+  if (e.type === 'boss') { S.boss = null; $('boss').style.display = 'none'; onBossDead(); return; }
+  dropGem(e.g.position, e.xp);
+}
+function aoe(p, r, dmg, kb = 0, stun = 0, skip = null) {
+  for (const e of enemies) {
+    if (e.dead || e === skip) continue;
+    const dx = e.g.position.x - p.x, dz = e.g.position.z - p.z;
+    if (dx * dx + dz * dz < (r + e.r) ** 2) { hurtEnemy(e, dmg, dx, dz, kb); if (stun) e.stun = Math.max(e.stun, e.type === 'boss' ? stun * 0.35 : stun); }
+  }
+}
+function nearestEnemy(p, range) {
+  let best = null, bd = range * range;
+  for (const e of enemies) { if (e.dead) continue; const dx = e.g.position.x - p.x, dz = e.g.position.z - p.z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = e; } }
+  return best;
+}
+
+// ================= PROJECTILES =================
+function shoot(x, z, ang, speed, dmg, life, pierce, size, color, splash, kind) {
+  const m = new THREE.Mesh(kind === 'arrow' ? G.arrow : G.sph, basic(color));
+  if (kind === 'arrow') { m.rotation.y = ang; m.scale.set(1.5, 1.5, 1); } else m.scale.setScalar(size);
+  m.position.set(x, 1.3, z); scene.add(m);
+  pshots.push({ m, vx: Math.sin(ang) * speed, vz: Math.cos(ang) * speed, dmg, life, pierce, size, splash, hit: new Set(), color });
+}
+function enemyShot(x, z, ang, speed, dmg, color, size = 0.38) {
+  const m = new THREE.Mesh(G.sph, basic(color)); m.scale.setScalar(size); m.position.set(x, 1.3, z); scene.add(m);
+  eshots.push({ m, vx: Math.sin(ang) * speed, vz: Math.cos(ang) * speed, dmg, life: 4, size });
+}
+function slashFx(p, dir, color) {
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide });
+  const m = new THREE.Mesh(new THREE.TorusGeometry(3.05, 0.13, 8, 36, Math.PI * 0.78), mat);
+  m.position.set(p.x, 1.35, p.z);
+  m.rotation.set(Math.PI / 2, Math.atan2(dir.x, dir.z) - Math.PI * 0.39, 0);
+  scene.add(m);
+  fx.push({ m, t: 0, dur: 0.24, dispose: true, upd: k => { m.scale.setScalar(0.72 + k * 0.4); mat.opacity = 0.95 * (1 - k); } });
+}
+function basicAttack(H, dir) {
+  const A = H.def.atk, kq = H.def.id === 'nothan' && team.kimquyT > 0;
+  if (A.kind === 'melee') {
+    slashFx(team.pos, dir, A.color);
+    for (const e of enemies) {
+      if (e.dead) continue;
+      const dx = e.g.position.x - team.pos.x, dz = e.g.position.z - team.pos.z;
+      const distance = Math.hypot(dx, dz) || 1;
+      const facing = (dx * dir.x + dz * dir.z) / distance;
+      if (distance < 4.1 + e.r && facing > 0.12) hurtEnemy(e, A.dmg, dir.x, dir.z, 4);
+    }
+    burst({ x: team.pos.x + dir.x * 2.2, y: 1.35, z: team.pos.z + dir.z * 2.2 }, A.color, 8, 6, 0.32, 0.12);
+    return;
+  }
+  const n = 1 + S.mods.proj + (kq ? 2 : 0), base = Math.atan2(dir.x, dir.z);
+  const ox = team.pos.x + dir.x * 0.8, oz = team.pos.z + dir.z * 0.8;
+  for (let i = 0; i < n; i++) {
+    shoot(ox, oz, base + (i - (n - 1) / 2) * 0.13, A.speed, A.dmg * (kq ? 1.3 : 1), A.life, A.pierce + (kq ? 3 : 0), A.size, kq ? 0xffd700 : A.color, A.splash, A.kind);
+  }
+}
+
+// ================= PLAYER =================
+const activeHero = () => team.heroes[team.active];
+function heal(h, amt, show = true) {
+  if (h.dead) return;
+  const before = h.hp; h.hp = Math.min(h.max, h.hp + amt);
+  if (show && h.hp - before >= 1) popNum(team.pos, '+' + Math.round(h.hp - before), 'heal', 2.6);
+}
+let hurtFlash = 0;
+function hurtPlayer(a) {
+  if (S.mode !== 'play' || team.dashT > 0 || team.invT > 0) return;
+  const H = activeHero();
+  if (team.shieldT > 0) a *= 0.25;
+  a = Math.round(a); H.hp -= a; team.invT = 0.12; hurtFlash = 0.35;
+  popNum(team.pos, '-' + a, 'hurt', 2.6);
+  if (H.hp <= 0) {
+    H.hp = 0; H.dead = true;
+    burst({ x: team.pos.x, y: 1.2, z: team.pos.z }, H.def.hex, 24, 8, 0.8, 0.2);
+    const next = team.heroes.findIndex(h => !h.dead);
+    if (next >= 0) { switchHero(next, true); popNum(team.pos, H.def.name + ' gục ngã!', 'hurt', 3.4); }
+    else gameOver();
+  }
+}
+function switchHero(i, forced) {
+  if (i === team.active || team.heroes[i].dead) return;
+  if (!forced && team.swapCd > 0) return;
+  activeHero().model.visible = false;
+  team.active = i;
+  const H = activeHero(); H.model.visible = true;
+  team.swapCd = 5 * S.mods.cd;
+  aoe(team.pos, 5.5, 45 * S.mods.dmg, 9, 0.5);
+  ringFx(team.pos, 6, H.def.hex, 0.5);
+  burst({ x: team.pos.x, y: 1.2, z: team.pos.z }, H.def.hex, 22, 9, 0.6, 0.18);
+  popNum(team.pos, 'CHIA VAI!', 'big', 3.6);
+  updSkillLabels();
+}
+function cycleSwap() {
+  for (let k = 1; k < 3; k++) { const i = (team.active + k) % 3; if (!team.heroes[i].dead) { switchHero(i, false); return; } }
+}
+function useSkill(slot) {
+  if (S.mode !== 'play') return;
+  const H = activeHero(), id = H.def.id, key = slot === 1 ? 'cd1' : 'cd2';
+  if (H[key] > 0) return;
+  H[key] = H.def['s' + slot].cd * S.mods.cd;
+  const p = team.pos, dm = S.mods.dmg * S.mods.skill;
+  const moveDir = new V3(inputX, 0, inputZ);
+  const dir = moveDir.lengthSq() > 0.01 ? moveDir.normalize() : team.aim.clone();
+  if (id === 'giong' && slot === 1) {
+    team.dashT = 0.24; team.dashDir.copy(dir); team.dashHit.clear(); team.face = Math.atan2(dir.x, dir.z);
+    popNum(p, 'THIÊN MÃ XUNG!', 'big', 3.4);
+  } else if (id === 'giong') {
+    aoe(p, 7.5, 95 * dm, 12, 0.4);
+    ringFx(p, 8, 0xff7a2f, 0.5); ringFx(p, 5, 0xffd84a, 0.35);
+    burst({ x: p.x, y: 1, z: p.z }, 0xff7a2f, 34, 13, 0.6, 0.2);
+  } else if (id === 'nothan' && slot === 1) {
+    const base = Math.atan2(team.aim.x, team.aim.z);
+    for (let i = 0; i < 13; i++) shoot(p.x, p.z, base + (i - 6) * 0.11, 50, 22, 0.6, 1, 0.22, 0xffe066, 0, 'arrow');
+    ringFx(p, 3, 0xffd84a, 0.3);
+  } else if (id === 'nothan') {
+    team.kimquyT = 5; ringFx(p, 7, 0xffd700, 0.7);
+    burst({ x: p.x, y: 1.5, z: p.z }, 0xffd700, 30, 8, 0.8, 0.18);
+    popNum(p, 'NỎ THẦN KIM QUY!', 'big', 3.4);
+  } else if (id === 'sontinh' && slot === 1) {
+    for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; spikeFx(p.x + Math.cos(a) * 3.5, p.z + Math.sin(a) * 3.5, 0); }
+    for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + 0.2; spikeFx(p.x + Math.cos(a) * 7, p.z + Math.sin(a) * 7, 0.12); }
+    aoe(p, 8.5, 75 * dm, 5, 1.7);
+    ringFx(p, 9, 0x8be0a0, 0.6);
+  } else {
+    for (const h of team.heroes) heal(h, h.max * 0.35, h === H);
+    team.shieldT = 3.5; ringFx(p, 6, 0x7dffb0, 0.6);
+    burst({ x: p.x, y: 1.5, z: p.z }, 0x7dffb0, 26, 6, 0.9, 0.16);
+  }
+}
+
+// ================= XP / LEVEL =================
+function dropGem(p, val) {
+  if (gems.length > 140) { const o = gems.shift(); scene.remove(o.m); addXP(o.val); }
+  const m = new THREE.Mesh(G.oct, basic(val >= 5 ? 0xffcf6b : 0x66e0ff));
+  m.scale.setScalar(val >= 5 ? 0.38 : 0.24); m.position.set(p.x, 0.6, p.z); scene.add(m);
+  gems.push({ m, val, pull: false });
+}
+function addXP(v) {
+  S.xp += v;
+  if (S.xp >= S.xpNeed && S.mode === 'play') openLevelUp();
+}
+const UPGS = [
+  { id: 'dmg', tag: 'CÔNG', name: 'Lửa Trung Thu', desc: '+20% sát thương cho cả đội.', max: 8, apply: () => S.mods.dmg *= 1.2 },
+  { id: 'rate', tag: 'TỐC', name: 'Gió Hồ Tây', desc: '+15% tốc độ bắn.', max: 6, apply: () => S.mods.rate *= 1.15 },
+  { id: 'hp', tag: 'THỦ', name: 'Trống Đồng Đông Sơn', desc: '+30 máu tối đa cả đội và hồi đầy máu.', max: 6, apply: () => { for (const h of team.heroes) { h.max += 30; if (!h.dead) h.hp = h.max; } } },
+  { id: 'speed', tag: 'CHẠY', name: 'Bước Chân Thần', desc: '+10% tốc độ di chuyển.', max: 4, apply: () => S.mods.speed *= 1.1 },
+  { id: 'proj', tag: 'ĐẠN', name: 'Phân Thân Thuật', desc: '+1 đạn mỗi lần bắn thường.', max: 3, apply: () => S.mods.proj++ },
+  { id: 'cd', tag: 'CHIÊU', name: 'Thời Không Ngưng Đọng', desc: '-15% thời gian hồi chiêu và chia vai.', max: 4, apply: () => S.mods.cd *= 0.85 },
+  { id: 'orbs', tag: 'HỎA', name: 'Linh Hỏa Hộ Thân', desc: '+1 quả cầu lửa xoay quanh, thiêu địch chạm vào.', max: 5, apply: () => S.mods.orbs++ },
+  { id: 'bolt', tag: 'SÉT', name: 'Sấm Sét Âm Dương', desc: 'Tia sét tự động giáng xuống kẻ địch gần nhất.', max: 5, apply: () => S.mods.bolt++ },
+  { id: 'heal', tag: 'HỒN', name: 'Hút Hồn Bóng Ma', desc: 'Hồi 2 máu mỗi khi hạ một kẻ địch.', max: 4, apply: () => S.mods.killHeal += 2 },
+  { id: 'magnet', tag: 'HÚT', name: 'Từ Thạch Cổ', desc: '+60% bán kính hút ngọc kinh nghiệm.', max: 3, apply: () => S.mods.magnet *= 1.6 },
+  { id: 'skill', tag: 'KỸ NĂNG', name: 'Ấn Linh Thần', desc: '+18% sức mạnh kỹ năng cho cả ba vai trò.', max: 5, apply: () => S.mods.skill *= 1.18 },
+  { id: 'awakening', tag: 'THỨC TỈNH', name: 'Hào Quang Phố Hội', desc: '+8% sát thương toàn đội.', max: 99, apply: () => S.mods.dmg *= 1.08 },
+];
+function openLevelUp() {
+  S.xp -= S.xpNeed; S.level++; S.xpNeed = Math.round(12 + S.level * 7.5);
+  S.mode = 'levelup';
+  const pool = UPGS.filter(u => (S.upLv[u.id] || 0) < u.max).sort(() => Math.random() - 0.5).slice(0, 3);
+  const c = $('cards'); c.innerHTML = '';
+  for (const u of pool) {
+    const el = document.createElement('button'); el.className = 'card panel'; el.style.color = 'inherit'; el.style.fontFamily = 'inherit';
+    el.innerHTML = `<span class="tag">${u.tag}</span><h3>${u.name}</h3><p>${u.desc}</p><div class="lv">Cấp ${(S.upLv[u.id] || 0) + 1} / ${u.max}</div>`;
+    el.addEventListener('click', () => {
+      u.apply(); S.upLv[u.id] = (S.upLv[u.id] || 0) + 1;
+      $('lvl').style.display = 'none'; S.mode = 'play';
+      ringFx(team.pos, 6, 0xffcf6b, 0.6);
+      if (S.xp >= S.xpNeed) openLevelUp();
+    });
+    c.appendChild(el);
+  }
+  $('lvl').style.display = 'flex';
+}
+
+// ================= DIALOG / STORY =================
+const SPK = {
+  ong: { name: 'Ông Đồ Phố Hội', color: '#c9b38a', ch: 'Đ' },
+  giong: { name: 'Thánh Gióng', color: '#ff7a2f', ch: 'G' },
+  nothan: { name: 'An Dương Vương', color: '#ffd84a', ch: 'A' },
+  sontinh: { name: 'Sơn Tinh', color: '#5dd39e', ch: 'S' },
+  boss: { name: 'Hắc Nguyệt Vương', color: '#b04cff', ch: 'H' },
+};
+const INTRO = [
+  ['ong', 'Đêm Rằm tháng Tám... Hắc Nguyệt Vương đã nuốt trọn ánh trăng. Phố Hội chìm trong bóng ma.'],
+  ['ong', 'Chỉ Năm Ngọn Đèn Thiêng mới gọi được trăng trở về. Ba vị Linh Thần đã thức tỉnh để cùng ngươi chiến đấu.'],
+  ['giong', 'Ta là Thánh Gióng! Phi Thiên Mã xung phong, quất Roi Tre Lửa — bóng tối nào cũng phải tan!'],
+  ['nothan', 'Nỏ Thần trong tay ta bắn ngàn mũi tên một lúc. Không bóng ma nào thoát.'],
+  ['sontinh', 'Núi non sẽ che chở. Nhớ CHIA VAI đúng lúc: người vào trận tung chấn động, người nghỉ được hồi máu.'],
+  ['ong', 'Theo mũi tên sáng mà đi. Đứng trong vòng đèn để thắp lửa — lũ bóng ma sẽ ùa tới ngăn cản!'],
+];
+const LIT_LINES = [
+  [['ong', 'Ngọn đèn thứ nhất bừng sáng! Một vệt trăng bạc đã ló ra.'], ['ong', 'Vùng sáng của đèn hồi máu cho ngươi và thiêu đốt bóng ma. Hãy dụ chúng vào đó!'], ['boss', 'Hừm... lũ đom đóm dám thách thức bóng đêm? Ma Trơi — thiêu chúng!']],
+  [['nothan', 'Ma Trơi bắn lửa từ xa. Đừng đứng yên — tên của ta nhanh hơn lửa của chúng.'], ['ong', 'Ngọn thứ ba ở Đình Làng phía trên. Nơi tổ tiên vẫn đang dõi theo.']],
+  [['sontinh', 'Đất rung chuyển... Hắn đã gọi lũ Quỷ Khổng Lồ lên rồi. Dùng Dựng Núi để giữ chân chúng!'], ['boss', 'Các ngươi chỉ thắp lại những gì ta sẽ dập tắt mãi mãi!'], ['ong', 'Qua cầu sang bờ sông. Chùa Cầu đang chờ ánh sáng.']],
+  [['giong', 'Bốn ngọn rồi! Ta nghe tiếng trống đồng vang trong máu!'], ['ong', 'Ngọn cuối ở gốc Cây Đa cổng làng. Hắn sẽ dồn hết bóng tối để cản các ngươi!']],
+  [['ong', 'Năm đèn đã sáng! Trăng Rằm ép Hắc Nguyệt Vương phải hiện hình tại Đàn Tế Trăng!'], ['boss', 'Được lắm... Vậy hãy cùng ta chìm vào ĐÊM VĨNH CỬU!'], ['giong', 'Cả đội — chia vai, hợp sức! Trận cuối rồi!']],
+];
+let dlgQ = [], dlgDone = null, dlgText = '', dlgShown = 0;
+function say(lines, done) {
+  dlgQ = lines.slice(); dlgDone = done || null; S.mode = 'dialog';
+  $('hud').classList.add('dlgmode'); $('dlg').style.display = 'flex'; $('chan').style.display = 'none';
+  joyReset(); nextLine();
+}
+function nextLine() {
+  if (dlgShown < dlgText.length) { dlgShown = dlgText.length; $('dT').textContent = dlgText; return; }
+  if (!dlgQ.length) {
+    $('dlg').style.display = 'none'; $('hud').classList.remove('dlgmode'); dlgText = ''; dlgShown = 0;
+    S.mode = 'play'; $('title').style.opacity = 0;
+    const d = dlgDone; dlgDone = null; if (d) d(); return;
+  }
+  const [who, text] = dlgQ.shift(), s = SPK[who];
+  $('dA').textContent = s.ch; $('dA').style.background = s.color; $('dN').textContent = s.name; $('dN').style.color = s.color;
+  dlgText = text; dlgShown = 0; $('dT').textContent = '';
+}
+$('dlg').addEventListener('pointerdown', e => { e.stopPropagation(); nextLine(); });
+
+function lightLantern(i) {
+  const L = LANTERNS[i]; L.lit = true;
+  L.mat.color.setHex(0xff3b30); L.mat.emissive.setHex(0xff5a20); L.flame.visible = true;
+  L.light.intensity = 12; L.ringMat.color.setHex(0xffcf6b); L.ringMat.opacity = 0.42; L.ring.scale.setScalar(11);
+  S.lit++; S.target++; S.channel = 0;
+  ringFx(L, 12, 0xffcf6b, 1); burst({ x: L.x, y: 4, z: L.z }, 0xffcf6b, 50, 12, 1, 0.2);
+  for (let k = 0; k < 16; k++) addSkyLantern(L.x + rand(-6, 6), L.z + rand(-6, 6), rand(2, 10));
+  for (const h of team.heroes) if (h.dead) { h.dead = false; h.hp = h.max * 0.5; }
+  for (const h of team.heroes) heal(h, h.max * 0.3, false);
+  updateWorldLight();
+  say(LIT_LINES[i], S.lit === 5 ? spawnBoss : null);
+}
+function onBossDead() {
+  S.won = true;
+  for (const e of enemies) if (!e.dead) { e.dead = true; scene.remove(e.g); burst({ x: e.g.position.x, y: 1, z: e.g.position.z }, 0xffcf6b, 6, 5, 0.5, 0.15); }
+  for (let k = 0; k < 40; k++) addSkyLantern(rand(-40, 40), rand(-40, 40), rand(0, 20));
+  updateWorldLight(true);
+  say([['boss', 'Không... ánh trăng... Ta sẽ trở lại... vào đêm sau... mạnh hơn gấp bội...'], ['ong', 'Trăng Rằm đã về với Phố Hội! Nhưng bóng tối chưa chết hẳn — đêm sau sẽ còn khốc liệt hơn.']], () => {
+    showEnd(true);
+  });
+}
+
+// ================= WORLD LIGHT =================
+const MOON_DARK = new THREE.Color(0x4a1030), MOON_LIGHT = new THREE.Color(0xfff4d6);
+function updateWorldLight(full = false) {
+  const k = full ? 1.15 : S.lit / 5;
+  moonMat.color.copy(MOON_DARK).lerp(MOON_LIGHT, Math.min(1, k));
+  haloMat.color.copy(moonMat.color); haloMat.opacity = 0.12 + 0.18 * k;
+  hemi.intensity = 1.15 + 0.75 * k; moonLight.intensity = 1.1 + 1.3 * k;
+  moonLight.color.setHex(k > 0.5 ? 0xe8e4ff : 0xb8b0ff);
+  scene.fog.color.copy(FOG_DARK).lerp(FOG_LIGHT, Math.min(1, k)); scene.background.copy(scene.fog.color);
+  scene.fog.density = 0.017 - 0.006 * Math.min(1, k);
+  brazier.color.setHex(k >= 1 ? 0xffcf6b : 0xb05cff);
+}
+function addSkyLantern(x, z, y) {
+  if (skyLanterns.length > 80) { const o = skyLanterns.shift(); scene.remove(o.m); }
+  const m = new THREE.Mesh(G.cyl, lam(0xffa64d, 0xff6a10)); m.scale.set(0.35, 0.55, 0.35); m.position.set(x, y, z); scene.add(m);
+  skyLanterns.push({ m, ph: Math.random() * 10, sp: rand(0.8, 1.6) });
+}
+
+// ================= INPUT =================
+const keys = {};
+let inputX = 0, inputZ = 0;
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (S.mode === 'dialog' && (e.code === 'Space' || e.code === 'Enter')) { nextLine(); e.preventDefault(); return; }
+  if (S.mode !== 'play') return;
+  if (e.code === 'KeyQ' || e.code === 'KeyJ') useSkill(1);
+  if (e.code === 'KeyE' || e.code === 'KeyK') useSkill(2);
+  if (e.code === 'KeyR' || e.code === 'Tab' || e.code === 'KeyL') { cycleSwap(); e.preventDefault(); }
+  if (e.code === 'Digit1') switchHero(0, false);
+  if (e.code === 'Digit2') switchHero(1, false);
+  if (e.code === 'Digit3') switchHero(2, false);
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+const joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
+const joyB = $('joyB'), joyK = $('joyK');
+function joyReset() { joy.id = null; joy.x = joy.y = 0; joyB.style.left = '40px'; joyB.style.top = ''; joyB.style.bottom = '40px'; joyK.style.transform = ''; }
+const cvs = renderer.domElement;
+cvs.addEventListener('pointerdown', e => {
+  if (S.mode === 'dialog') { nextLine(); return; }
+  if (S.mode !== 'play' || joy.id !== null) return;
+  joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY;
+  joyB.style.left = (e.clientX - 65) + 'px'; joyB.style.top = (e.clientY - 65) + 'px'; joyB.style.bottom = 'auto';
+  cvs.setPointerCapture(e.pointerId);
+});
+cvs.addEventListener('pointermove', e => {
+  if (e.pointerId !== joy.id) return;
+  let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const l = Math.hypot(dx, dy), R = 55;
+  if (l > R) { dx *= R / l; dy *= R / l; }
+  joy.x = dx / R; joy.y = dy / R; joyK.style.transform = `translate(${dx}px,${dy}px)`;
+});
+const endJoy = e => { if (e.pointerId === joy.id) joyReset(); };
+cvs.addEventListener('pointerup', endJoy); cvs.addEventListener('pointercancel', endJoy);
+const bindBtn = (id, fn) => {
+  const el = $(id);
+  el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); fn(); });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
+};
+bindBtn('s1', () => useSkill(1)); bindBtn('s2', () => useSkill(2)); bindBtn('sw', cycleSwap);
+addEventListener('contextmenu', e => e.preventDefault());
+
+// ================= HUD UPDATE =================
+const btnEls = ['s1', 's2', 'sw'].map(id => ({ el: $(id), cd: $(id).querySelector('.cd'), cs: $(id).querySelector('.cs'), nm: $(id).querySelector('.nm') }));
+function updSkillLabels() { const d = activeHero().def; btnEls[0].nm.textContent = d.s1.name; btnEls[1].nm.textContent = d.s2.name; btnEls[0].el.style.borderColor = btnEls[1].el.style.borderColor = d.color; btnEls[0].el.setAttribute('aria-label', `${d.s1.name}, hồi chiêu ${d.s1.cd} giây`); btnEls[1].el.setAttribute('aria-label', `${d.s2.name}, hồi chiêu ${d.s2.cd} giây`); $('hint').textContent = d.id === 'giong' ? 'Giữ khoảng cách áp sát để chém · WASD / Q / E / R / 1-2-3' : d.id === 'nothan' ? 'Tự động bắn mục tiêu gần nhất · WASD / Q / E / R / 1-2-3' : 'Tự động niệm pháp gần nhất · WASD / Q / E / R / 1-2-3'; }
+let lastObj = '';
+function setCd(b, v, max) { b.cd.style.height = (v > 0 ? v / max * 100 : 0) + '%'; b.cs.textContent = v > 0 ? Math.ceil(v) : ''; }
+function updHUD() {
+  team.heroes.forEach((h, i) => { const c = cards[i]; c.el.classList.toggle('on', i === team.active); c.el.classList.toggle('dead', h.dead); c.bar.style.width = (h.hp / h.max * 100) + '%'; });
+  const H = activeHero();
+  setCd(btnEls[0], H.cd1, H.def.s1.cd * S.mods.cd); setCd(btnEls[1], H.cd2, H.def.s2.cd * S.mods.cd); setCd(btnEls[2], team.swapCd, 5 * S.mods.cd);
+  $('xp').style.width = Math.min(100, S.xp / S.xpNeed * 100) + '%';
+  $('lvT').textContent = S.level; $('ngT').textContent = S.ng; $('kT').textContent = S.kills;
+  let t, d;
+  if (S.boss) { t = 'Trận Cuối · Đàn Tế Trăng'; d = 'Hắc Nguyệt Vương'; $('bossHp').style.width = Math.max(0, S.boss.hp / S.boss.max * 100) + '%'; }
+  else if (S.target < 5) { const L = LANTERNS[S.target]; t = `Chương ${S.target + 1} · Đèn ${S.lit}/5`; d = `Thắp ${L.name} — ${Math.round(Math.hypot(L.x - team.pos.x, L.z - team.pos.z))}m`; }
+  else { t = 'Trăng Rằm'; d = S.won ? 'Phố Hội đã được cứu' : 'Hắc Nguyệt Vương đang hiện hình...'; }
+  const key = t + d;
+  if (key !== lastObj) { lastObj = key; $('objT').textContent = t; $('objD').textContent = d; }
+  $('hurt').style.opacity = Math.min(1, hurtFlash * 2.5);
+}
+let mmFrame = 0;
+function drawMinimap() {
+  if (mmFrame++ % 2) return;
+  mm.drawImage(mmStatic, 0, 0);
+  LANTERNS.forEach((L, i) => {
+    const [x, y] = toMM(L.x, L.z);
+    if (L.lit) { mm.fillStyle = 'rgba(255,207,107,.18)'; mm.beginPath(); mm.arc(x, y, 10 * mmScale, 0, TAU); mm.fill(); }
+    mm.fillStyle = L.lit ? '#ffcf6b' : i === S.target ? '#66e0ff' : '#777';
+    mm.beginPath(); mm.arc(x, y, i === S.target && !L.lit ? 7 + Math.sin(S.t * 6) * 2 : 6, 0, TAU); mm.fill();
+  });
+  mm.fillStyle = '#ff4466';
+  for (const e of enemies) { if (e.dead) continue; const [x, y] = toMM(e.g.position.x, e.g.position.z); const s = e.type === 'boss' ? 12 : e.type === 'brute' ? 6 : 4; mm.fillRect(x - s / 2, y - s / 2, s, s); }
+  const [px, py] = toMM(team.pos.x, team.pos.z);
+  mm.save(); mm.translate(px, py); mm.rotate(-team.face + Math.PI);
+  mm.fillStyle = '#fff'; mm.beginPath(); mm.moveTo(0, -9); mm.lineTo(6, 6); mm.lineTo(-6, 6); mm.closePath(); mm.fill(); mm.restore();
+}
+
+// ================= END / RESET =================
+function gameOver() {
+  S.mode = 'over';
+  showEnd(false);
+}
+function showEnd(win) {
+  S.mode = win ? 'win' : 'over';
+  $('eT').textContent = win ? `ĐÊM RẰM THỨ ${S.ng} ĐÃ ĐƯỢC CỨU` : 'PHỐ HỘI CHÌM VÀO BÓNG TỐI';
+  $('eP').textContent = win ? 'Trăng sáng trở lại. Sức mạnh của đội được giữ nguyên — nhưng Hắc Nguyệt Vương sẽ quay lại mạnh hơn.' : 'Cả ba Linh Thần đã gục ngã. Nhưng ngọn lửa trong lòng người Phố Hội chưa bao giờ tắt...';
+  const m = Math.floor(S.nightTime / 60), s = Math.floor(S.nightTime % 60);
+  $('eS').innerHTML = `<div><b>${S.kills}</b>Bóng ma bị hạ</div><div><b>${S.lit}/5</b>Đèn đã thắp</div><div><b>${S.level}</b>Cấp độ</div><div><b>${m}:${String(s).padStart(2, '0')}</b>Thời gian</div>`;
+  $('eB').textContent = win ? 'Đêm Tiếp Theo (Khó hơn)' : 'Chơi Lại Từ Đầu';
+  $('eB').onclick = () => { $('end').style.display = 'none'; startNight(win ? S.ng + 1 : 1, win); };
+  $('end').style.display = 'flex'; $('hud').classList.add('dlgmode');
+}
+function clearArr(arr) { for (const o of arr) scene.remove(o.m || o.g); arr.length = 0; }
+function startNight(ng, keep) {
+  clearArr(enemies); clearArr(pshots); clearArr(eshots); clearArr(gems); clearArr(parts); clearArr(fx); clearArr(skyLanterns);
+  for (const m of orbMeshes) scene.remove(m); orbMeshes.length = 0;
+  S.ng = ng; S.lit = 0; S.target = 0; S.channel = 0; S.boss = null; S.bossSpawned = false; S.won = false; S.spawnT = 2; S.nightTime = 0;
+  $('boss').style.display = 'none';
+  if (!keep) { S.level = 1; S.xp = 0; S.xpNeed = 12; S.mods = freshMods(); S.upLv = {}; S.kills = 0; for (const h of team.heroes) h.max = h.def.hp; }
+  for (const L of LANTERNS) {
+    L.lit = false; L.mat.color.setHex(0x5a1a14); L.mat.emissive.setHex(0x120404); L.flame.visible = false; L.light.intensity = 0;
+    L.ringMat.color.setHex(0x66e0ff); L.ringMat.opacity = 0.55; L.ring.scale.setScalar(6.5);
+  }
+  for (const lamp of districtLights) { lamp.light.intensity = 0; lamp.bulbMat.color.setHex(0x5a3218); lamp.bulbMat.emissive.setHex(0x120804); }
+  for (const h of team.heroes) { h.dead = false; h.hp = h.max; h.cd1 = h.cd2 = 0; h.model.visible = false; }
+  team.active = 0; team.heroes[0].model.visible = true; team.pos.set(0, 0, 9); team.face = Math.PI; team.swapCd = 0; team.dashT = team.shieldT = team.kimquyT = 0;
+  updSkillLabels(); updateWorldLight();
+  if (ng === 1) { $('title').style.opacity = 1; say(INTRO); }
+  else say([['ong', `Đêm thứ ${ng}. Hắc Nguyệt Vương đã trở lại — đông hơn, mạnh hơn. Năm ngọn đèn lại tắt.`], ['sontinh', 'Sức mạnh đêm trước vẫn còn trong chúng ta. Lần này sẽ nhanh hơn!']]);
+}
+
+// ================= MAIN UPDATE =================
+const lerpAngle = (a, b, t) => { const d = ((b - a + Math.PI) % TAU + TAU) % TAU - Math.PI; return a + d * t; };
+function update(dt) {
+  S.nightTime += dt;
+  const H = activeHero(), D = H.def, M = S.mods;
+  let mx = joy.x, mz = joy.y;
+  if (keys.KeyW || keys.ArrowUp) mz -= 1; if (keys.KeyS || keys.ArrowDown) mz += 1;
+  if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
+  const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
+  inputX = mx; inputZ = mz;
+  const moving = ml > 0.08;
+
+  team.swapCd = Math.max(0, team.swapCd - dt); team.invT -= dt; team.shieldT -= dt; team.kimquyT -= dt; hurtFlash = Math.max(0, hurtFlash - dt);
+  for (const h of team.heroes) { h.cd1 = Math.max(0, h.cd1 - dt); h.cd2 = Math.max(0, h.cd2 - dt); if (h !== H && !h.dead) h.hp = Math.min(h.max, h.hp + 3 * dt); }
+
+  if (team.dashT > 0) {
+    team.dashT -= dt; team.pos.addScaledVector(team.dashDir, 44 * dt);
+    for (const e of enemies) {
+      if (e.dead || team.dashHit.has(e)) continue;
+      const dx = e.g.position.x - team.pos.x, dz = e.g.position.z - team.pos.z;
+      if (dx * dx + dz * dz < (e.r + 1.6) ** 2) { team.dashHit.add(e); hurtEnemy(e, 65 * M.dmg, dx, dz, 10); e.stun = Math.max(e.stun, 0.6); }
+    }
+    burst({ x: team.pos.x, y: 0.8, z: team.pos.z }, 0xff7a2f, 3, 3, 0.4, 0.2);
+  } else if (moving) {
+    const sp = D.speed * M.speed; team.pos.x += mx * sp * dt; team.pos.z += mz * sp * dt;
+  }
+  resolve(team.pos, 0.55);
+
+  const tgt = nearestEnemy(team.pos, D.id === 'giong' ? 4.6 : 24);
+  let want = team.face;
+  if (tgt) { team.aim.set(tgt.g.position.x - team.pos.x, 0, tgt.g.position.z - team.pos.z).normalize(); want = Math.atan2(team.aim.x, team.aim.z); }
+  else if (moving) { team.aim.set(mx, 0, mz).normalize(); want = Math.atan2(mx, mz); }
+  if (team.dashT <= 0) team.face = lerpAngle(team.face, want, 1 - Math.exp(-14 * dt));
+
+  team.atkT -= dt;
+  if (tgt && team.atkT <= 0 && team.dashT <= 0) {
+    basicAttack(H, team.aim);
+    team.atkT = D.atk.rate * (D.id === 'nothan' && team.kimquyT > 0 ? 0.4 : 1) / M.rate;
+  }
+  if (team.kimquyT > 0 && Math.random() < 0.3) burst({ x: team.pos.x, y: 1.5, z: team.pos.z }, 0xffd700, 1, 3, 0.4, 0.1);
+
+  // player shots
+  for (let i = pshots.length - 1; i >= 0; i--) {
+    const s = pshots[i], p = s.m.position;
+    p.x += s.vx * dt; p.z += s.vz * dt; s.life -= dt;
+    let dead = s.life <= 0 || blocked(p);
+    if (!dead) {
+      for (const e of enemies) {
+        if (e.dead || s.hit.has(e)) continue;
+        const dx = e.g.position.x - p.x, dz = e.g.position.z - p.z, rr = e.r + s.size + 0.25;
+        if (dx * dx + dz * dz < rr * rr) {
+          s.hit.add(e); hurtEnemy(e, s.dmg * M.dmg, s.vx, s.vz, 2.5);
+          if (s.splash) { aoe(p, s.splash, s.dmg * 0.55 * M.dmg, 4, 0, e); ringFx(p, s.splash, 0x8be0a0, 0.3); }
+          if (--s.pierce < 0) { dead = true; break; }
+        }
+      }
+    }
+    if (dead) { burst(p, s.color, 2, 3, 0.25, 0.1); scene.remove(s.m); pshots.splice(i, 1); }
+  }
+  // enemy shots
+  for (let i = eshots.length - 1; i >= 0; i--) {
+    const s = eshots[i], p = s.m.position;
+    p.x += s.vx * dt; p.z += s.vz * dt; s.life -= dt;
+    const dx = team.pos.x - p.x, dz = team.pos.z - p.z;
+    let dead = s.life <= 0 || blocked(p) || Math.abs(p.x) > 60 || Math.abs(p.z) > 60;
+    if (!dead && dx * dx + dz * dz < (0.6 + s.size) ** 2) { hurtPlayer(s.dmg); dead = true; burst(p, 0xb04cff, 5, 4, 0.3, 0.12); }
+    if (dead) { scene.remove(s.m); eshots.splice(i, 1); }
+  }
+
+  // enemies
+  for (const e of enemies) {
+    if (e.dead) continue;
+    const p = e.g.position, dx = team.pos.x - p.x, dz = team.pos.z - p.z, d = Math.hypot(dx, dz) || 0.001;
+    e.atkT -= dt;
+    if (e.type === 'boss') { updBoss(e, dt, dx, dz, d); }
+    else {
+      if (e.stun > 0) e.stun -= dt;
+      else {
+        let vx = dx / d, vz = dz / d, sp = e.speed;
+        if (e.type === 'wisp') {
+          if (d < 9) { vx = -vx; vz = -vz; sp *= 0.7; }
+          else if (d < 13) { const t = vx; vx = -vz; vz = t; sp *= 0.5; }
+          if (e.atkT <= 0 && d < 17) { enemyShot(p.x, p.z, Math.atan2(dx, dz), 13, e.dmg, 0x66ffd0, 0.32); e.atkT = 2.3 + Math.random(); }
+        } else if (d < e.r + 1.0 && e.atkT <= 0) { hurtPlayer(e.dmg); e.atkT = e.type === 'brute' ? 1.4 : 1.0; }
+        if (d > e.r + 0.7) { p.x += vx * sp * dt; p.z += vz * sp * dt; }
+      }
+      p.x += e.kb.x * dt; p.z += e.kb.z * dt; e.kb.multiplyScalar(Math.max(0, 1 - 8 * dt));
+      resolve(p, e.r);
+      e.g.rotation.y = Math.atan2(dx, dz);
+      p.y = e.type === 'brute' ? Math.abs(Math.sin(S.t * 6 + e.ph)) * 0.15 : Math.sin(S.t * 3 + e.ph) * 0.15 + 0.1;
+      if (e.stun > 0) e.g.rotation.z = Math.sin(S.t * 20) * 0.1; else e.g.rotation.z = 0;
+    }
+    e.mat.emissive.setHex(e.flash > 0 ? 0xffffff : e.em); e.flash -= dt;
+  }
+  // separation
+  for (let i = 0; i < enemies.length; i++) {
+    const a = enemies[i]; if (a.dead) continue;
+    for (let j = i + 1; j < enemies.length; j++) {
+      const b = enemies[j]; if (b.dead) continue;
+      const dx = b.g.position.x - a.g.position.x, dz = b.g.position.z - a.g.position.z, rr = a.r + b.r, d2 = dx * dx + dz * dz;
+      if (d2 < rr * rr && d2 > 1e-6) {
+        const d = Math.sqrt(d2), o = (rr - d), ux = dx / d, uz = dz / d;
+        const wa = a.type === 'boss' ? 0 : b.type === 'boss' ? 1 : 0.5, wb = 1 - wa;
+        a.g.position.x -= ux * o * wa; a.g.position.z -= uz * o * wa; b.g.position.x += ux * o * wb; b.g.position.z += uz * o * wb;
+      }
+    }
+  }
+  for (let i = enemies.length - 1; i >= 0; i--) if (enemies[i].dead) { enemies[i].mat.dispose(); enemies.splice(i, 1); }
+
+  // lantern auras
+  S.auraT -= dt;
+  for (const L of LANTERNS) {
+    if (!L.lit) continue;
+    if (Math.hypot(team.pos.x - L.x, team.pos.z - L.z) < 10) heal(H, 6 * dt, false);
+    if (S.auraT <= 0) for (const e of enemies) if (!e.dead && Math.hypot(e.g.position.x - L.x, e.g.position.z - L.z) < 10) { hurtEnemy(e, 10 * (1 + 0.4 * (S.ng - 1)), 0, 0, 0, true); burst({ x: e.g.position.x, y: 1, z: e.g.position.z }, 0xffcf6b, 2, 3, 0.3, 0.1); }
+  }
+  if (S.auraT <= 0) S.auraT = 0.5;
+
+  // orbs
+  while (orbMeshes.length < M.orbs) { const m = new THREE.Mesh(G.sph, basic(0xff9a3c)); m.scale.setScalar(0.34); scene.add(m); orbMeshes.push(m); }
+  orbMeshes.forEach((m, i) => {
+    const a = S.t * 3.2 + i / orbMeshes.length * TAU;
+    m.position.set(team.pos.x + Math.cos(a) * 3, 1.2, team.pos.z + Math.sin(a) * 3);
+    for (const e of enemies) {
+      if (e.dead || e.orbT > S.t) continue;
+      const dx = e.g.position.x - m.position.x, dz = e.g.position.z - m.position.z;
+      if (dx * dx + dz * dz < (e.r + 0.5) ** 2) { hurtEnemy(e, 20 * M.dmg, dx, dz, 3); e.orbT = S.t + 0.35; }
+    }
+  });
+  // lightning
+  if (M.bolt > 0) {
+    S.boltT -= dt;
+    if (S.boltT <= 0) {
+      const e = nearestEnemy(team.pos, 20);
+      if (e) { boltFx(e.g.position.x, e.g.position.z); hurtEnemy(e, 45 * M.bolt * M.dmg); aoe(e.g.position, 2, 15 * M.bolt * M.dmg, 0, 0.3, e); }
+      S.boltT = Math.max(0.8, 2.4 - M.bolt * 0.25);
+    }
+  }
+  // gems
+  const mag = 4.5 * M.magnet;
+  for (let i = gems.length - 1; i >= 0; i--) {
+    const g = gems[i], p = g.m.position, dx = team.pos.x - p.x, dz = team.pos.z - p.z, d = Math.hypot(dx, dz);
+    g.m.rotation.y += dt * 3; p.y = 0.6 + Math.sin(S.t * 4 + i) * 0.12;
+    if (d < mag || g.pull) { g.pull = true; const sp = 18 * dt; p.x += dx / d * Math.min(d, sp); p.z += dz / d * Math.min(d, sp); }
+    if (d < 0.9) { scene.remove(g.m); gems.splice(i, 1); addXP(g.val); if (S.mode !== 'play') return; }
+  }
+
+  // lantern channeling
+  if (S.target < 5) {
+    const L = LANTERNS[S.target], dl = Math.hypot(team.pos.x - L.x, team.pos.z - L.z);
+    if (dl < 6.5) {
+      if (S.channel === 0) for (let k = 0; k < 6 + S.lit * 2; k++) spawnEnemy(Math.random() < 0.2 && S.lit >= 1 ? 'wisp' : 'ghost');
+      S.channel = Math.min(1, S.channel + dt / 7);
+      if (Math.random() < 0.4) burst({ x: L.x + rand(-1, 1), y: 3.9, z: L.z + rand(-1, 1) }, 0xffcf6b, 1, 2, 0.6, 0.12);
+      if (S.channel >= 1) { $('chan').style.display = 'none'; lightLantern(S.target); return; }
+    } else S.channel = Math.max(0, S.channel - dt / 14);
+    $('chan').style.display = S.channel > 0 ? 'block' : 'none';
+    $('chanB').style.width = (S.channel * 100) + '%';
+    $('chanT').textContent = dl < 6.5 ? `Đang thắp ${L.name}... ${Math.floor(S.channel * 100)}%` : 'Đứng trong vòng sáng để tiếp tục thắp đèn';
+  }
+
+  // spawning
+  S.spawnT -= dt;
+  const channeling = S.target < 5 && Math.hypot(team.pos.x - LANTERNS[S.target].x, team.pos.z - LANTERNS[S.target].z) < 6.5;
+  const maxE = Math.min(48, 22 + 4 * S.lit + 6 * (S.ng - 1));
+  if (S.spawnT <= 0 && !S.won) {
+    S.spawnT = Math.max(0.22, 1.5 / (1 + 0.3 * S.lit) / (1 + 0.4 * (S.ng - 1))) * (channeling ? 0.45 : 1) * (S.boss ? 1.8 : 1);
+    if (enemies.length < maxE) {
+      const r = Math.random();
+      spawnEnemy(S.lit >= 3 && r < 0.1 ? 'brute' : S.lit >= 1 && r < 0.32 ? 'wisp' : 'ghost');
+    }
+  }
+}
+function updBoss(e, dt, dx, dz, d) {
+  const p = e.g.position, ph2 = e.hp < e.max * 0.5;
+  e.pt -= dt;
+  if (e.dashT > 0) { e.dashT -= dt; p.x += e.dd.x * 24 * dt; p.z += e.dd.z * 24 * dt; burst({ x: p.x, y: 1.5, z: p.z }, 0xb04cff, 2, 3, 0.5, 0.25); }
+  else if (e.stun > 0) e.stun -= dt;
+  else if (d > 4) { const sp = e.speed * (ph2 ? 1.3 : 1); p.x += dx / d * sp * dt; p.z += dz / d * sp * dt; }
+  if (d < e.r + 1 && e.atkT <= 0) { hurtPlayer(e.dashT > 0 ? 28 : 18); e.atkT = 0.8; }
+  if (e.pt <= 0 && e.stun <= 0) {
+    const pat = e.pi++ % 4; e.pt = ph2 ? 1.9 : 2.8;
+    if (pat === 0) { const n = ph2 ? 24 : 16, off = Math.random(); for (let k = 0; k < n; k++) enemyShot(p.x, p.z, off + k / n * TAU, 10, 12, 0xb04cff, 0.5); ringFx(p, 5, 0xb04cff, 0.4); }
+    else if (pat === 1) { const base = Math.atan2(dx, dz); for (let k = -3; k <= 3; k++) enemyShot(p.x, p.z, base + k * 0.13, 17, 12, 0xff4da6, 0.42); if (ph2) setTimeout(() => { if (!e.dead && S.mode === 'play') for (let k = -4; k <= 4; k++) enemyShot(e.g.position.x, e.g.position.z, Math.atan2(team.pos.x - e.g.position.x, team.pos.z - e.g.position.z) + k * 0.1, 19, 12, 0xff4da6, 0.42); }, 450); }
+    else if (pat === 2) { for (let k = 0; k < (ph2 ? 5 : 3); k++) { const a = Math.random() * TAU; spawnEnemy(ph2 && k === 0 ? 'brute' : 'ghost', p.x + Math.cos(a) * 4, p.z + Math.sin(a) * 4); } }
+    else { e.dashT = 0.6; e.dd.set(dx / d, 0, dz / d); ringFx(p, 4, 0xff4da6, 0.4); }
+  }
+  resolve(p, e.r);
+  e.g.rotation.y = lerpAngle(e.g.rotation.y, Math.atan2(dx, dz), 1 - Math.exp(-5 * dt));
+  p.y = Math.sin(S.t * 2) * 0.3 + 0.3;
+}
+
+// ================= COSMETIC (always) =================
+const camPos = new V3(0, 22, 24), camLook = new V3();
+function cosmetic(dt) {
+  S.t += dt;
+  const H = activeHero(), m = H.model;
+  teamG.position.copy(team.pos);
+  m.rotation.y = team.face;
+  const moving = S.mode === 'play' && (Math.abs(inputX) + Math.abs(inputZ) > 0.08 || team.dashT > 0);
+  team.walk += dt * (moving ? 12 : 0);
+  const sw = moving ? Math.sin(team.walk) * 0.7 : 0;
+  m.userData.legs[0].rotation.x = sw; m.userData.legs[1].rotation.x = -sw;
+  m.position.y = moving ? Math.abs(Math.sin(team.walk)) * 0.12 : Math.sin(S.t * 2) * 0.03;
+  m.visible = team.invT > 0 ? Math.floor(S.t * 30) % 2 === 0 : true;
+  shield.visible = team.shieldT > 0; shield.scale.setScalar(1.7 + Math.sin(S.t * 8) * 0.05);
+
+  // guide arrow
+  let gx = null, gz = null;
+  if (S.boss) { gx = S.boss.g.position.x; gz = S.boss.g.position.z; }
+  else if (S.target < 5) { gx = LANTERNS[S.target].x; gz = LANTERNS[S.target].z; }
+  if (gx !== null && S.mode === 'play') {
+    const dx = gx - team.pos.x, dz = gz - team.pos.z, d = Math.hypot(dx, dz);
+    guide.visible = d > 7; guide.rotation.y = Math.atan2(dx, dz);
+    guide.position.set(team.pos.x + dx / d * 3.2, 0.5 + Math.sin(S.t * 5) * 0.1, team.pos.z + dz / d * 3.2);
+  } else guide.visible = false;
+
+  // lanterns
+  LANTERNS.forEach((L, i) => {
+    if (L.lit) { L.flame.scale.set(0.3 + Math.sin(S.t * 13 + i) * 0.04, 0.5 + Math.sin(S.t * 17 + i) * 0.08, 0.3); L.light.intensity = 12 + Math.sin(S.t * 11 + i) * 1.4; L.body.rotation.y += dt * 0.4; }
+    else if (i === S.target) { L.ringMat.opacity = 0.4 + Math.sin(S.t * 4) * 0.2 + S.channel * 0.3; L.mat.emissive.setRGB(0.07 + S.channel * 0.9, 0.02 + S.channel * 0.4, 0.01); }
+    L.ring.rotation.z += dt * (L.lit ? 0.2 : 0.6);
+  });
+  for (const lamp of districtLights) {
+    const active = lamp.district < S.lit;
+    lamp.light.intensity = active ? 3.4 + Math.sin(S.t * 2.2 + lamp.phase) * 0.35 : 0;
+    lamp.bulbMat.emissive.setHex(active ? 0xffa83a : 0x120804);
+    if (active) lamp.bulbMat.color.setHex(0xffe0a0);
+  }
+  brazier.intensity = 3 + Math.sin(S.t * 7) * 0.6;
+  water.material.emissive.setRGB(0.03, 0.09 + Math.sin(S.t) * 0.02, 0.22);
+
+  for (const s of skyLanterns) { s.m.position.y += s.sp * dt; s.m.position.x += Math.sin(S.t * 0.6 + s.ph) * dt * 0.5; if (s.m.position.y > 50) s.m.position.y = 3; }
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const q = parts[i]; q.t -= dt;
+    if (q.t <= 0) { scene.remove(q.m); parts.splice(i, 1); continue; }
+    q.m.position.addScaledVector(q.v, dt); q.v.y -= 9 * dt; if (q.m.position.y < 0.05) { q.m.position.y = 0.05; q.v.y *= -0.3; }
+    q.m.scale.setScalar(q.s * (q.t / q.life));
+  }
+  for (let i = fx.length - 1; i >= 0; i--) {
+    const f = fx[i]; f.t += dt; const k = f.t / f.dur;
+    if (k >= 1) { scene.remove(f.m); if (f.dispose) { f.m.geometry.dispose(); f.m.material.dispose(); } fx.splice(i, 1); continue; }
+    f.upd(k);
+  }
+  if (dlgText && dlgShown < dlgText.length) { dlgShown = Math.min(dlgText.length, dlgShown + dt * 55); $('dT').textContent = dlgText.slice(0, Math.floor(dlgShown)); }
+
+  // camera
+  const portrait = innerHeight > innerWidth;
+  const off = portrait ? [0, 31, 19] : [0, 22, 15];
+  if (S.mode === 'dialog' && S.lit === 0 && S.nightTime < 0.1) { off[1] += 6 + Math.sin(S.t * 0.3) * 2; off[2] += 6; }
+  camPos.lerp(tmp.set(team.pos.x + off[0], off[1], team.pos.z + off[2]), 1 - Math.exp(-5 * dt));
+  camLook.lerp(tmp.set(team.pos.x, 0, team.pos.z - 2), 1 - Math.exp(-7 * dt));
+  camera.position.copy(camPos);
+  if (hurtFlash > 0.2) camera.position.x += (Math.random() - 0.5) * 0.3;
+  camera.lookAt(camLook);
+  moonLight.position.set(team.pos.x - 22, 45, team.pos.z - 26); moonLight.target.position.copy(team.pos);
+  moon.position.set(camPos.x - 70, 85, camPos.z - 150); halo.position.copy(moon.position);
+}
+
+// ================= LOOP =================
+const clock = new THREE.Clock();
+function loop() {
+  const dt = Math.min(0.05, clock.getDelta());
+  if (S.mode === 'play') update(dt);
+  cosmetic(dt);
+  updNums(dt);
+  updHUD();
+  drawMinimap();
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+startNight(1, false);
+loop();
+</script>
+</body>
+</html>
