@@ -2,17 +2,17 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover>
 <meta name="theme-color" content="#0a0618">
-<meta name="description" content="Đèn Lồng Cuối Cùng — chiến dịch hành động 3D qua Phố Hội, Rừng Trúc và Hoàng Thành trên mây. Cùng Thánh Gióng bảo vệ các ngọn đèn thiêng.">
+<meta name="description" content="Đèn Lồng Cuối Cùng — game hành động phóng tác từ truyền thuyết Việt, qua Phố Hội, Rừng Trúc, Hoàng Thành, Sài Gòn và sông Mê Kông. Nhân vật giao thoa và bản đồ được hư cấu, lấy cảm hứng từ văn hóa và địa danh Việt Nam.">
 <title>Đèn Lồng Cuối Cùng · Huyền Thoại Phố Hội</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;background:#05030d;font-family:'Be Vietnam Pro',Geist,sans-serif;color:#f5ecd7;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-#game canvas{display:block;touch-action:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#05030d;font-family:'Be Vietnam Pro',Geist,sans-serif;color:#f5ecd7;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#game canvas{display:block;touch-action:manipulation}
 #game .webgl-error{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px;text-align:center;background:radial-gradient(ellipse at 50% 42%,#20182b 0%,#090711 64%);color:#f5ecd7}
 #game .webgl-error strong{color:#ffcf6b;font-size:clamp(18px,3vw,26px);letter-spacing:.04em}
 #game .webgl-error span{max-width:440px;font-size:14px;line-height:1.7;opacity:.78}
@@ -25,6 +25,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05030d;font-family:
 .hc.on{opacity:1;border-color:#ffcf6b;box-shadow:0 0 14px rgba(255,207,107,.35)}
 .hc.dead{opacity:.3;filter:grayscale(1)}
 .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#120a24;font-size:14px;flex:none}
+.hc .av{background-image:url('./hero-portraits.png');background-size:300% 100%;border:1px solid rgba(255,226,164,.72);box-shadow:0 0 12px rgba(255,190,90,.2);color:transparent;font-size:0}
+.hc .av.portrait-giong{background-position:0 50%}.hc .av.portrait-nothan{background-position:50% 50%}.hc .av.portrait-sontinh{background-position:100% 50%}
+.hc.on .av{box-shadow:0 0 14px rgba(255,207,107,.55)}
 .hi{flex:1;min-width:0}
 .hn{font-size:11px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hr{font-size:9px;opacity:.7}
@@ -37,10 +40,52 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05030d;font-family:
 #boss{display:none;margin-top:6px}
 #boss .bar{height:10px;width:min(420px,60vw)}
 #boss .bar>i{background:linear-gradient(90deg,#7b2cff,#ff4da6)}
-#mmw{position:absolute;top:10px;right:10px;padding:6px;text-align:right}
-#mm{display:block;width:124px;height:124px;border-radius:8px}
-#meta{font-size:11px;margin-top:4px;font-weight:600;opacity:.9}
+#mmw{position:absolute;top:10px;right:10px;padding:5px;background:rgba(9,11,24,.72);border-color:rgba(255,207,107,.2)}
+#mm{display:block;width:clamp(92px,11vw,136px);height:clamp(92px,11vw,136px);border-radius:8px}
+#runmeta{position:absolute;top:184px;left:10px;width:min(174px,46vw);padding:8px 10px}
+#meta{font-size:10px;line-height:1.55;font-weight:700;opacity:.92;font-variant-numeric:tabular-nums}
 #meta b{color:#ffcf6b}
+#difficulty{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:9px;letter-spacing:.08em;color:#ffcf6b}
+#difficulty b{display:flex;align-items:center;gap:2px}
+.difficulty-star{display:block;width:9px;height:9px;background:rgba(255,255,255,.22);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 94%,50% 72%,21% 94%,32% 57%,2% 35%,39% 35%)}
+.difficulty-star.is-on{background:#ffcf6b;filter:drop-shadow(0 0 4px rgba(255,207,107,.7))}
+#difficulty small{font-size:9px;color:#fff;opacity:.72;letter-spacing:0}
+#s1,#s2,#s3,#s4{width:62px;height:62px;bottom:26px}
+#s1{right:250px}#s2{right:180px}#s3{right:110px}#s4{right:40px;border-color:#ffcf6b}
+#sw{width:54px;height:54px;right:40px;bottom:98px;background:radial-gradient(circle at 40% 30%,rgba(255,140,60,.95),rgba(120,30,30,.95))}
+#bag{width:52px;height:52px;left:40px;bottom:184px;border-color:rgba(102,224,255,.72);background:radial-gradient(circle at 40% 30%,rgba(28,108,137,.95),rgba(10,36,56,.96))}
+#gearOv{z-index:35}
+#gearOv h2{margin-bottom:4px}
+  #gearSummary{margin:4px 0 12px;color:#ffcf6b;font-size:12px}
+  .gear-set-summary{margin-top:5px;color:#d7c9a8;font-size:11px;line-height:1.6}
+  .gear-set-line{margin-top:3px}
+#gearGrid{display:grid;grid-template-columns:repeat(3,minmax(150px,210px));gap:10px;width:min(700px,94vw);max-height:58vh;overflow:auto}
+.gear-slot{padding:12px;text-align:left;background:linear-gradient(145deg,rgba(41,34,65,.96),rgba(15,14,31,.96));border:1px solid rgba(255,207,107,.28);border-radius:12px}
+.gear-slot h3{font-size:12px;color:#ffcf6b;margin-bottom:8px}
+  .gear-item{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;padding:8px;margin:4px 0;color:#f5ecd7;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;font:inherit;text-align:left;cursor:pointer}
+  .gear-item.gear-q2{border-color:rgba(155,231,255,.58)}
+  .gear-item.gear-q3{border-color:rgba(255,207,107,.82);background:rgba(255,207,107,.1)}
+.gear-item:hover,.gear-item:focus-visible{border-color:#ffcf6b;outline:none}
+.gear-item small{display:block;opacity:.72;font-size:10px;margin-top:2px}
+.gear-item em{font-style:normal;font-size:9px;color:#ffcf6b;white-space:nowrap}
+.gear-slot .big-btn{margin-top:8px;padding:8px 12px;font-size:11px}
+@media(max-width:680px){
+ #mmw{top:64px;right:8px;padding:4px}
+ #mm{width:88px;height:88px}
+ #runmeta{top:205px;left:8px;width:150px;padding:7px 8px}
+ #meta{font-size:9px}
+ #difficulty{gap:4px;font-size:8px}
+ #difficulty small{font-size:8px}
+ #s1,#s2,#s3,#s4{width:48px;height:48px;bottom:18px}
+ #s1{right:166px}#s2{right:112px}#s3{right:58px}#s4{right:4px}
+ #sw{width:44px;height:44px;right:4px;bottom:74px}
+ #bag{width:46px;height:46px;right:4px;bottom:134px}
+ #gearGrid{grid-template-columns:1fr;max-height:48vh;width:min(360px,92vw)}
+ #hint{bottom:6px;font-size:9px}
+}
+.hp-label{display:flex;justify-content:space-between;gap:6px;font-size:9px;line-height:1.2;opacity:.82;margin-top:2px;font-variant-numeric:tabular-nums}
+.hc.on .hp-label{color:#ffcf6b}
+.hc .bar{height:5px}
 #chan{position:absolute;left:50%;top:62%;transform:translateX(-50%);width:min(320px,82vw);padding:10px 14px;display:none;text-align:center;border-color:rgba(255,207,107,.55);box-shadow:0 10px 36px rgba(0,0,0,.42),0 0 28px rgba(255,183,84,.14)}
 #chan .t{font-size:12px;font-weight:800;color:#ffcf6b;margin-bottom:5px}
 #chan .bar{height:8px}
@@ -51,12 +96,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05030d;font-family:
 .btn:focus-visible,.card:focus-visible,.big-btn:focus-visible{outline:3px solid #fff2bd;outline-offset:3px}
 .btn:active{transform:scale(.94)}
 .btn .lb{position:relative;z-index:2;font-size:10px;font-weight:800;line-height:1.1;padding:0 6px}
-.btn .k{display:block;font-size:9px;opacity:.6;margin-top:2px}
-.btn .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.62);z-index:1}
+  .btn .k{display:block;font-size:9px;opacity:.6;margin-top:2px}
+  .btn .rank{position:absolute;top:3px;left:5px;z-index:4;font-size:8px;font-weight:800;color:#ffcf6b;letter-spacing:.02em}
+  .btn .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.62);z-index:1}
 .btn .cs{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:800;z-index:3;color:#fff}
-#s2{width:84px;height:84px;right:22px;bottom:30px;border-color:#ffcf6b}
-#s1{width:72px;height:72px;right:118px;bottom:24px}
-#sw{width:66px;height:66px;right:40px;bottom:126px;background:radial-gradient(circle at 40% 30%,rgba(255,140,60,.95),rgba(120,30,30,.95))}
 #hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:10px;opacity:.55;white-space:nowrap}
 #hurt{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,30,60,.55));opacity:0;transition:opacity .25s}
 #nums{position:absolute;inset:0;overflow:hidden}
@@ -93,6 +136,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05030d;font-family:
   #mmw{top:64px}
   #mm{width:104px;height:104px}
   .hc{width:142px;padding:5px 7px}
+  #title{display:none}
   #boss .bar{width:72vw}
 }
 </style>
@@ -105,16 +149,21 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05030d;font-family:
   <div id="xpw"><div id="xp"></div></div>
   <div id="team"></div>
   <div id="obj" class="panel"><div id="objT">Chương 1</div><div id="objD">Thắp đèn</div><div id="regionTag">Phố Hội · Đêm Rằm</div><div id="boss"><div class="bar"><i id="bossHp"></i></div></div></div>
-  <div id="mmw" class="panel"><canvas id="mm" width="248" height="248" aria-label="Bản đồ nhỏ"></canvas><div id="meta">Cấp <b id="lvT">1</b> · Chương <b id="ngT">1</b> · Hạ <b id="kT">0</b></div></div>
+  <div id="mmw" class="panel"><canvas id="mm" width="248" height="248" aria-label="Bản đồ nhỏ"></canvas></div>
+  <div id="runmeta" class="panel"><div id="meta">Cấp <b id="lvT">1</b> · XP <span id="xpProgress">0 / 12</span><br>Chương <b id="ngT">1</b> · Hạ <b id="kT">0</b></div><div id="difficulty" aria-label="Độ khó chương"><span>ĐỘ KHÓ</span><b id="stars">★☆☆☆☆</b><small id="diffValue">x1.0</small></div></div>
   <div id="chan" class="panel" role="status" aria-live="off"><div class="t" id="chanT">Vào vòng sáng để thắp đèn</div><div class="bar"><i id="chanB"></i></div></div>
   <div id="joyB" class="ctl"><div id="joyK"></div></div>
-  <button type="button" id="s1" class="btn ctl" aria-label="Kỹ năng 1"><div class="cd"></div><div class="lb"><span class="nm"></span><span class="k">Q</span></div><div class="cs"></div></button>
-  <button type="button" id="s2" class="btn ctl" aria-label="Kỹ năng 2"><div class="cd"></div><div class="lb"><span class="nm"></span><span class="k">E</span></div><div class="cs"></div></button>
-  <button type="button" id="sw" class="btn ctl" aria-label="Đổi vai trò"><div class="cd"></div><div class="lb"><span class="nm">ĐỔI VAI</span><span class="k">R</span></div><div class="cs"></div></button>
-  <div id="hint" class="ctl">Kéo bên trái để chạy · Tự động bắn · WASD / Q / E / R / 1-2-3</div>
+<button type="button" id="s1" class="btn ctl" aria-label="Kỹ năng Q"><div class="cd"></div><span class="rank"></span><div class="lb"><span class="nm"></span><span class="k">Q</span></div><div class="cs"></div></button>
+ <button type="button" id="s2" class="btn ctl" aria-label="Kỹ năng W"><div class="cd"></div><span class="rank"></span><div class="lb"><span class="nm"></span><span class="k">W</span></div><div class="cs"></div></button>
+ <button type="button" id="s3" class="btn ctl" aria-label="Kỹ năng E"><div class="cd"></div><span class="rank"></span><div class="lb"><span class="nm"></span><span class="k">E</span></div><div class="cs"></div></button>
+ <button type="button" id="s4" class="btn ctl" aria-label="Kỹ năng R"><div class="cd"></div><span class="rank"></span><div class="lb"><span class="nm"></span><span class="k">R</span></div><div class="cs"></div></button>
+  <button type="button" id="sw" class="btn ctl" aria-label="Đổi vai bằng phím B"><div class="cd"></div><div class="lb"><span class="nm">ĐỔI VAI</span><span class="k">B</span></div><div class="cs"></div></button>
+  <button type="button" id="bag" class="btn ctl" aria-label="Mở túi trang bị"><div class="lb"><span class="nm">ĐỒ</span><span class="k" id="shardCount">0 mảnh</span></div></button>
+  <div id="hint" class="ctl">Di chuyển: mũi tên / IJKL · Kỹ năng: Q W E R · Đổi vai: B · Nhặt đồ: chạm vào chiến lợi phẩm</div>
   <div id="title"><div>Phố Hội · Đêm Rằm</div><h1>Đèn Lồng Cuối Cùng</h1></div>
   <div id="dlg" class="panel"><div class="av" id="dA">Đ</div><div style="flex:1"><div id="dN">Ông Đồ</div><div id="dT"></div><div id="dC">Chạm để tiếp tục</div></div></div>
-  <div id="lvl" class="ov"><h2>THĂNG CẤP!</h2><p>Chọn một phúc lành của Linh Thần</p><div id="cards"></div></div>
+  <div id="lvl" class="ov"><h2>THĂNG CẤP!</h2><p>Chọn nâng cấp toàn đội hoặc tinh thông chiêu thức đang dùng</p><div id="cards"></div></div>
+  <div id="gearOv" class="ov" role="dialog" aria-modal="true" aria-labelledby="gearTitle"><h2 id="gearTitle">TÚI TRANG BỊ</h2><p>Quái tinh anh và trùm có thể rơi trang bị. Nhặt chiến lợi phẩm để mở khóa vật phẩm mới.</p><div id="gearSummary"></div><div id="gearGrid"></div><button type="button" class="big-btn" id="closeGear">Tiếp tục cuộc chơi</button></div>
   <div id="end" class="ov"><h2 id="eT">Kết thúc</h2><p id="eP"></p><div class="stats" id="eS"></div><button class="big-btn" id="eB">Chơi lại</button></div>
 </div>
 
@@ -186,6 +235,7 @@ function part(geo, mat, sx, sy, sz, x, y, z, parent, shadow = true) {
 
 // ================= MAP =================
 const MAP = 76;
+const mapRadius = () => MAP + chapterIndex() * 7;
 const colliders = [];
 const addCol = (minX, maxX, minZ, maxZ, shots = true) => { const collider = { minX, maxX, minZ, maxZ, shots, disabled: false }; colliders.push(collider); return collider; };
 const houseRects = [];
@@ -198,8 +248,10 @@ const CHAPTERS = [
   { name: 'Chương I · Phố Hội Mất Trăng', region: 'Phố Hội · Đêm Rằm', boss: 'Hắc Nguyệt Vương', palette: { ground: 0x22301d, road: 0x4a4038, water: 0x1b3d6c, plaza: 0x5b5248, wall: 0xd9a63e, roof: 0x7a2a1c, foliage: 0x245a30, dark: 0x0a0618, light: 0x1b2246 } },
   { name: 'Chương II · Rừng Thiêng Thức Giấc', region: 'Rừng Trúc Ngàn Năm', boss: 'Bạch Cốt Nương', palette: { ground: 0x172c27, road: 0x344c3e, water: 0x174d58, plaza: 0x315246, wall: 0x80916b, roof: 0x314c3e, foliage: 0x39724b, dark: 0x061916, light: 0x163b35 } },
   { name: 'Chương III · Thành Trăng Vỡ', region: 'Hoàng Thành Trên Mây', boss: 'Long Quân Hắc Ảnh', palette: { ground: 0x25263d, road: 0x51506b, water: 0x263c68, plaza: 0x62627d, wall: 0xa9a7bd, roof: 0x555070, foliage: 0x526b70, dark: 0x100c28, light: 0x343365 } },
+  { name: 'Chương IV · Sài Gòn Thức Tỉnh', region: 'Sài Gòn · Đêm Thành Phố', boss: 'Hắc Long Bến Thành', palette: { ground: 0x202a35, road: 0x414a55, water: 0x174b63, plaza: 0x53515a, wall: 0x768c9c, roof: 0x33404e, foliage: 0x3e725b, dark: 0x081522, light: 0x173b51 } },
+  { name: 'Chương V · Sông Mê Kông Huyền Bí', region: 'Miền Tây · Sông Nước Mênh Mang', boss: 'Mãng Xà U Minh', palette: { ground: 0x1b3028, road: 0x3b5345, water: 0x145b58, plaza: 0x355c4c, wall: 0x70856b, roof: 0x46513b, foliage: 0x47815c, dark: 0x061c1a, light: 0x19443c } },
 ];
-const chapterIndex = () => Math.min(2, Math.max(0, S.ng - 1));
+const chapterIndex = () => Math.min(CHAPTERS.length - 1, Math.max(0, S.ng - 1));
 const chapter = () => CHAPTERS[chapterIndex()];
 const RIVER = { z0: 26, z1: 32 };
 const BRIDGES = [-24, 20];
@@ -214,6 +266,8 @@ const CHAPTER_LANTERNS = [
   ['Đèn Hồ Sen', 'Đèn Chợ Đêm', 'Đèn Đình Làng', 'Đèn Chùa Cầu', 'Đèn Cây Đa'],
   ['Đèn Suối Mơ', 'Đèn Trúc Vọng', 'Đèn Miếu Mẹ Rừng', 'Đèn Thác Bạc', 'Đèn Gốc Đa Tổ'],
   ['Đèn Cổng Mây', 'Đèn Vọng Nguyệt', 'Đèn Điện Rồng', 'Đèn Hồ Thiên', 'Đèn Tâm Thành'],
+  ['Đèn Chợ Bến Thành', 'Đèn Nhà thờ Đức Bà', 'Đèn Bưu Điện', 'Đèn Bến Bạch Đằng', 'Đèn Landmark 81'],
+  ['Đèn Cồn Sơn', 'Đèn Chợ Nổi', 'Đèn Rừng Tràm', 'Đèn Bến Ninh Kiều', 'Đèn Mũi Cà Mau'],
 ];
 const CHAPTER_LINES = [
   [
@@ -237,6 +291,20 @@ const CHAPTER_LINES = [
     [['giong', 'Ta sẽ không kết thúc trận này bằng cơn giận. Ta sẽ đưa ánh sáng đến gần ông hơn.']],
     [['boss', 'Ta chỉ muốn không ai phải chịu đau thêm nữa...'], ['giong', 'Vậy hãy để mọi người cùng gánh lấy nỗi đau ấy. Trăng không thuộc về riêng một người.'], ['ong', 'Năm ngọn đèn nối thành một dải sáng. Hắc Nguyệt đã buông tay — và lần đầu tiên, ông nhìn thấy bình minh.']],
   ],
+  [
+    [['ong', 'Sài Gòn rực sáng nhưng một cơn bão bóng tối đang nuốt dần những con phố. Năm ngọn đèn quanh Bến Thành sẽ gọi lại bình minh.'], ['giong', 'Giữa dòng người đông đúc, ta sẽ chiến đấu để bảo vệ từng mái nhà.']],
+    [['nothan', 'Mái vòm Bưu Điện rung lên. Bóng ma đang bám theo những chuyến xe đêm — đừng để chúng áp sát.']],
+    [['sontinh', 'Từ bờ Bạch Đằng, ta thấy ánh đèn Landmark 81 chớp tắt. Hắc Long đang ẩn mình giữa những tầng mây.']],
+    [['giong', 'Thành phố này không ngủ. Mỗi ô cửa sáng là một lời nhắc rằng chúng ta không được bỏ cuộc.']],
+    [['boss', 'Ánh đèn nào cũng sẽ tắt dưới đôi cánh của ta!'], ['ong', 'Sài Gòn đã giữ được nhịp tim. Phía nam, con nước Mê Kông đang dâng bất thường...']],
+  ],
+  [
+    [['ong', 'Nước đen tràn qua những vườn dừa nước. Người dân miền Tây giữ đèn trên xuồng, chờ một con nước bình yên.'], ['giong', 'Ta đã vượt qua phố thị. Giờ ta sẽ cùng bà con bảo vệ dòng sông.']],
+    [['sontinh', 'Rừng tràm đang thở ra sương độc. Có một linh hồn dưới mặt nước điều khiển đàn quái vật.']],
+    [['nothan', 'Chợ nổi đã im tiếng gọi nhau. Hãy thắp đèn ở bến trước khi dòng xoáy cuốn mất lối về.']],
+    [['ong', 'Mỗi nhánh sông đều dẫn về một mái nhà. Đừng để Mãng Xà biến dòng nước thành xiềng xích.']],
+    [['boss', 'Cả vùng đất này sẽ chìm xuống cùng ta!'], ['giong', 'Không ai phải chống chọi một mình. Bà con cùng thắp sáng dòng sông!'], ['ong', 'Năm ngọn đèn đã nối liền miền Tây. Nước rút, tiếng chèo lại vang lên trên sông.']],
+  ],
 ];
 
 function flat(w, d, mat, x, z, y, paletteKey = 'ground') {
@@ -244,7 +312,7 @@ function flat(w, d, mat, x, z, y, paletteKey = 'ground') {
   m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; scene.add(m);
   mapMats[paletteKey].push(mat); return m;
 }
-flat(200, 200, lam(0x22301d), 0, 0, 0);
+flat(240, 240, lam(0x22301d), 0, 0, 0);
 const road = lam(0x4a4038);
 flat(152, 8, road, 0, 0, 0.02, 'road');
 flat(8, 76, road, 0, -38, 0.021, 'road');
@@ -350,6 +418,12 @@ for (let i = 0; i < 90; i++) {
 }
 // Giant banyan (Cây Đa) near lantern 5
 tree(-46, 52, 2.4, true);
+const deepForestTrees = [];
+for (const radius of [81, 91, 101]) for (let i = 0; i < 16; i++) {
+  const angle = i / 16 * TAU + radius * 0.03;
+  tree(Math.cos(angle) * radius, Math.sin(angle) * radius, 1.1 + srand() * 0.7, false);
+  deepForestTrees.push(treeGroups.at(-1));
+}
 
 // Chapter landmarks keep each region recognizable without blocking combat paths.
 const chapterLandmarks = [null];
@@ -384,11 +458,50 @@ for (let i = 0; i < 8; i++) {
 }
 chapterLandmarks[2] = moonCitadel;
 
+const saigonDistrict = new THREE.Group(); saigonDistrict.visible = false; scene.add(saigonDistrict);
+const tower = (x, z, width, height, depth, bodyColor, lightColor, shape = 'box') => {
+  const block = new THREE.Group(); block.position.set(x, 0, z); saigonDistrict.add(block);
+  const body = part(shape === 'cylinder' ? G.cyl : G.box, lam(bodyColor), width, height, depth, 0, height / 2, 0, block);
+  if (shape === 'cylinder') body.scale.set(width, height, depth);
+  for (let y = 3; y < height - 1; y += 3) {
+    const band = part(G.box, lam(lightColor, lightColor), width * 1.015, 0.13, depth * 1.015, 0, y, 0, block, false);
+    band.material.transparent = true; band.material.opacity = 0.7;
+  }
+  return block;
+};
+// A compact skyline silhouette keeps the playable lanes clear while making the city map legible.
+tower(48, -49, 8, 31, 8, 0x36556a, 0x47d9e8);
+tower(48, -49, 3.3, 22, 3.3, 0x6ad4de, 0xd8ffff, 'cylinder');
+const spire = part(G.cone, lam(0x8deaff, 0x56c8ff), 1.2, 7, 1.2, 48, 50, -49, saigonDistrict); spire.position.y = 34;
+tower(-49, -50, 11, 16, 10, 0x47566a, 0xffc56e);
+const heliport = part(G.cyl, lam(0x87929b), 10, 0.6, 10, -49, 16.4, -50, saigonDistrict);
+const heliRing = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.16, 8, 32), basic(0xffcf6b)); heliRing.rotation.x = Math.PI / 2; heliRing.position.set(-49, 17, -50); saigonDistrict.add(heliRing);
+for (const [x, z] of [[-59, -35], [-32, -57], [30, -58], [60, -30], [-60, 34], [60, 36]]) tower(x, z, 7, 8 + srand() * 10, 7, 0x43505c, 0x68bdcf);
+for (const x of [-20, 0, 20]) {
+  const lampPost = part(G.cyl, lam(0x596875), 0.16, 4, 0.16, x, 2, 0, saigonDistrict);
+  part(G.sph, basic(0xffcf6b), 0.38, 0.25, 0.38, x, 4.1, 0, saigonDistrict, false);
+}
+chapterLandmarks[3] = saigonDistrict;
+
+const mekongDelta = new THREE.Group(); mekongDelta.visible = false; scene.add(mekongDelta);
+for (const [x, z, radius] of [[-48, -35, 15], [38, -48, 18], [-40, 38, 18], [46, 35, 15], [4, 53, 17]]) {
+  const waterPatch = new THREE.Mesh(new THREE.CircleGeometry(radius, 32), lam(0x14665f, 0x063d3b));
+  waterPatch.rotation.x = -Math.PI / 2; waterPatch.position.set(x, 0.06, z); mekongDelta.add(waterPatch);
+  for (let i = 0; i < 5; i++) {
+    const angle = i / 5 * TAU, px = x + Math.cos(angle) * radius * 0.74, pz = z + Math.sin(angle) * radius * 0.74;
+    const trunk = part(G.cyl, lam(0x694a2a), 0.14, 3.2, 0.14, px, 1.6, pz, mekongDelta);
+    trunk.rotation.z = -0.25;
+    part(G.cone, lam(0x47815c), 1.1, 1.5, 1.1, px + 0.55, 3.1, pz, mekongDelta);
+  }
+}
+chapterLandmarks[4] = mekongDelta;
+
 // Boundary walls
 const wallM = lam(0x4f4a44);
+const boundaryWalls = [];
 for (const s of [-1, 1]) {
-  part(G.box, wallM, MAP * 2 + 4, 1.4, 1, 0, 0.7, (MAP + 1.5) * s, scene);
-  part(G.box, wallM, 1, 1.4, MAP * 2 + 4, (MAP + 1.5) * s, 0.7, 0, scene);
+  boundaryWalls.push(part(G.box, wallM, MAP * 2 + 4, 1.4, 1, 0, 0.7, (MAP + 1.5) * s, scene));
+  boundaryWalls.push(part(G.box, wallM, 1, 1.4, MAP * 2 + 4, (MAP + 1.5) * s, 0.7, 0, scene));
 }
 
 // Hanging lantern strings over the main road
@@ -453,7 +566,7 @@ const brazier = new THREE.PointLight(0xb05cff, 3, 26, 1.2); brazier.position.set
 
 // Minimap static layer
 const mmCanvas = $('mm'), mm = mmCanvas.getContext('2d');
-const MMS = 248, MM_EXTENT = 84, mmScale = MMS / (MM_EXTENT * 2);
+const MMS = 248, MM_EXTENT = 120, mmScale = MMS / (MM_EXTENT * 2);
 const toMM = (x, z) => [(x + MM_EXTENT) * mmScale, (z + MM_EXTENT) * mmScale];
 const mmStatic = document.createElement('canvas'); mmStatic.width = mmStatic.height = MMS;
 {
@@ -481,25 +594,35 @@ function redrawMinimapStatic() {
   c.fillStyle = color(p.roof); for (const bx of BRIDGES) c.fillRect(...toMM(bx - 3, RIVER.z0), 6 * mmScale, 6 * mmScale);
   if (chapterIndex() === 0) {
     c.fillStyle = color(p.wall); for (const [x, z, w, d] of houseRects) c.fillRect(...toMM(x, z), w * mmScale, d * mmScale);
-  } else if (chapterIndex() === 1) {
+  } else if (chapterIndex() === 1 || chapterIndex() === 4) {
     c.fillStyle = color(p.foliage); for (const [x, z] of treeSpots) { const [mx, my] = toMM(x, z); c.fillRect(mx - 1.5, my - 1.5, 3, 3); }
-  } else {
+    if (chapterIndex() === 4) {
+      c.fillStyle = color(p.water);
+      for (const [x, z, radius] of [[-48, -35, 15], [38, -48, 18], [-40, 38, 18], [46, 35, 15], [4, 53, 17]]) { const [mx, my] = toMM(x, z); c.beginPath(); c.arc(mx, my, radius * mmScale, 0, TAU); c.fill(); }
+    }
+  } else if (chapterIndex() === 2) {
     c.fillStyle = color(p.plaza); for (const [x, z] of [[-58, -58], [58, -58], [-58, 58], [58, 58]]) { const [mx, my] = toMM(x, z); c.fillRect(mx - 4, my - 4, 8, 8); }
+  } else if (chapterIndex() === 3) {
+    c.fillStyle = color(p.wall);
+    for (const [x, z, w, h] of [[-58, -58, 13, 12], [-38, -62, 10, 13], [-62, -28, 12, 14], [35, -63, 14, 10], [57, -45, 10, 14], [-62, 42, 12, 13], [55, 38, 14, 12]]) c.fillRect(...toMM(x, z), w * mmScale, h * mmScale);
+    c.fillStyle = '#ffcf6b'; const [bx, by] = toMM(48, -49); c.fillRect(bx - 3, by - 3, 6, 6);
   }
   c.fillStyle = color(p.plaza); c.beginPath(); c.arc(...toMM(0, 0), 13 * mmScale, 0, TAU); c.fill();
+  const edge = mapRadius(), [left, top] = toMM(-edge, -edge);
+  c.strokeStyle = 'rgba(255,207,107,.68)'; c.lineWidth = 1.5; c.strokeRect(left, top, edge * 2 * mmScale, edge * 2 * mmScale);
 }
 
 // ================= HEROES =================
 const HERO_DEFS = [
-  { id: 'giong', name: 'Thánh Gióng', role: 'Chiến Binh · Cận chiến', color: '#ff7a2f', hex: 0xff7a2f, ch: 'G', hp: 170, speed: 8.6,
+  { id: 'giong', name: 'Thánh Gióng', role: 'Chiến Binh · Thương lửa', color: '#ff7a2f', hex: 0xff7a2f, ch: 'G', hp: 170, speed: 8.6,
     atk: { rate: 0.52, dmg: 38, color: 0xff7a2f, kind: 'melee' },
-    s1: { name: 'Thiên Mã Xung', cd: 5 }, s2: { name: 'Roi Tre Lửa', cd: 10 } },
+    s1: { name: 'Thiên Mã Xung', cd: 5 }, s2: { name: 'Quét Thương', cd: 7 }, s3: { name: 'Long Hỏa Trảm', cd: 10 }, s4: { name: 'Chấn Địa', cd: 14 } },
   { id: 'nothan', name: 'An Dương Vương', role: 'Xạ Thủ Nỏ Thần', color: '#ffd84a', hex: 0xffd84a, ch: 'A', hp: 115, speed: 9.6,
     atk: { rate: 0.19, dmg: 15, speed: 46, life: 0.55, pierce: 0, size: 0.22, color: 0xffe066, splash: 0, kind: 'arrow' },
-    s1: { name: 'Tam Liên Tiễn', cd: 4 }, s2: { name: 'Nỏ Thần Kim Quy', cd: 12 } },
+    s1: { name: 'Tam Liên Tiễn', cd: 4 }, s2: { name: 'Nỏ Thần Kim Quy', cd: 12 }, s3: { name: 'Xuyên Tâm Tiễn', cd: 8 }, s4: { name: 'Mưa Tên Vàng', cd: 16 } },
   { id: 'sontinh', name: 'Sơn Tinh', role: 'Pháp Sư Núi Tản', color: '#5dd39e', hex: 0x5dd39e, ch: 'S', hp: 135, speed: 8.2,
     atk: { rate: 0.55, dmg: 30, speed: 22, life: 0.9, pierce: 0, size: 0.45, color: 0x8be0a0, splash: 3, kind: 'ball' },
-    s1: { name: 'Dựng Núi', cd: 8 }, s2: { name: 'Hộ Sơn', cd: 14 } },
+    s1: { name: 'Dựng Núi', cd: 8 }, s2: { name: 'Hộ Sơn', cd: 14 }, s3: { name: 'Rễ Trói Chân', cd: 9 }, s4: { name: 'Địa Chấn', cd: 17 } },
 ];
 
 function addLegs(g, mat) {
@@ -520,12 +643,21 @@ function makeHero(id) {
     part(G.caps, armor, 0.42, 0.4, 0.42, 0, 1.28, 0, g);
     part(G.cyl, gold, 0.45, 0.1, 0.45, 0, 1.02, 0, g);
     part(G.box, lam(0xb3261e), 0.72, 1.1, 0.06, 0, 1.35, -0.42, g);
+    part(G.box, lam(0xd4a63a, 0x3a2800), 0.22, 0.42, 0.42, -0.48, 1.8, 0, g);
+    part(G.box, lam(0xd4a63a, 0x3a2800), 0.22, 0.42, 0.42, 0.48, 1.8, 0, g);
+    part(G.box, lam(0xe8c56b), 0.15, 0.7, 0.1, 0, 1.35, 0.46, g);
     part(G.sph, skin, 0.3, 0.3, 0.3, 0, 2.12, 0, g);
     part(G.cone, gold, 0.34, 0.5, 0.34, 0, 2.5, 0, g);
-    const st = new THREE.Group(); st.position.set(0.58, 1.3, 0.25); st.rotation.x = 0.35;
-    part(G.cyl, lam(0x6b6f78), 0.05, 2.4, 0.05, 0, 0, 0, st);
-    part(G.ico, basic(0xff8a2a), 0.22, 0.34, 0.22, 0, 1.25, 0, st, false);
-    g.add(st);
+    const plume = part(G.cone, lam(0xff6a32, 0x5c1600), 0.18, 0.65, 0.18, 0, 2.92, -0.03, g); plume.rotation.z = -0.18;
+    const weaponArm = new THREE.Group(); weaponArm.position.set(0.48, 1.48, 0.18);
+    part(G.caps, armor, 0.2, 0.24, 0.2, 0.12, -0.06, 0.16, weaponArm);
+    part(G.cyl, gold, 0.065, 0.2, 0.065, 0.12, -0.22, 0.32, weaponArm);
+    const spear = new THREE.Group(); spear.position.set(0.12, -0.34, 0.62); spear.rotation.x = -0.12;
+    part(G.cyl, lam(0x8d6537), 0.055, 1.9, 0.055, 0, 0.28, 0, spear, false);
+    part(G.cyl, gold, 0.075, 0.16, 0.075, 0, 0.98, 0, spear, false);
+    part(G.cone, lam(0xffd875, 0x8c3410), 0.14, 0.55, 0.14, 0, 1.32, 0, spear, false);
+    part(G.cone, basic(0xff752e), 0.07, 0.3, 0.07, 0.03, 1.6, 0, spear, false);
+    g.add(weaponArm); weaponArm.add(spear); g.userData.weaponArm = weaponArm;
   } else if (id === 'nothan') {
     addLegs(g, lam(0x1d3b3a));
     part(G.caps, lam(0x2a9d8f), 0.38, 0.4, 0.38, 0, 1.28, 0, g);
@@ -551,10 +683,10 @@ function makeHero(id) {
 }
 
 const teamG = new THREE.Group(); scene.add(teamG);
-const team = { pos: new V3(0, 0, 9), face: Math.PI, active: 0, swapCd: 0, atkT: 0, dashT: 0, dashDir: new V3(), dashHit: new Set(), invT: 0, shieldT: 0, kimquyT: 0, aim: new V3(0, 0, -1), walk: 0, heroes: [] };
+const team = { pos: new V3(0, 0, 9), face: Math.PI, active: 0, swapCd: 0, atkT: 0, swingT: 0, dashT: 0, dashDir: new V3(), dashHit: new Set(), invT: 0, shieldT: 0, kimquyT: 0, aim: new V3(0, 0, -1), walk: 0, heroes: [] };
 for (const d of HERO_DEFS) {
   const model = makeHero(d.id); model.visible = false; teamG.add(model);
-  team.heroes.push({ def: d, model, max: d.hp, hp: d.hp, dead: false, cd1: 0, cd2: 0 });
+  team.heroes.push({ def: d, model, max: d.hp, hp: d.hp, dead: false, cd1: 0, cd2: 0, cd3: 0, cd4: 0 });
 }
 const shield = new THREE.Mesh(G.sph, new THREE.MeshBasicMaterial({ color: 0x7dffb0, transparent: true, opacity: 0.22, depthWrite: false }));
 shield.scale.setScalar(1.7); shield.position.y = 1.2; shield.visible = false; teamG.add(shield);
@@ -563,19 +695,88 @@ const guide = new THREE.Group();
 scene.add(guide);
 
 // ================= STATE =================
-const S = { mode: 'dialog', t: 0, ng: 1, lit: 0, target: 0, channel: 0, kills: 0, level: 1, xp: 0, xpNeed: 12, mods: null, upLv: {}, boss: null, bossSpawned: false, spawnT: 1, auraT: 0, boltT: 0, nightTime: 0, won: false };
+const S = { mode: 'dialog', t: 0, ng: 1, lit: 0, target: 0, channel: 0, kills: 0, level: 1, xp: 0, xpNeed: 12, mods: null, upLv: {}, skillRanks: { giong: [0, 0, 0, 0], nothan: [0, 0, 0, 0], sontinh: [0, 0, 0, 0] }, boss: null, bossSpawned: false, spawnT: 1, auraT: 0, boltT: 0, nightTime: 0, won: false, inventory: [], equipped: { weapon: null, armor: null, charm: null }, shards: 0 };
 const freshMods = () => ({ dmg: 1, rate: 1, speed: 1, cd: 1, skill: 1, proj: 0, killHeal: 0, orbs: 0, bolt: 0, hp: 0, magnet: 1 });
 S.mods = freshMods();
 
-const enemies = [], pshots = [], eshots = [], gems = [], parts = [], fx = [], skyLanterns = [], orbMeshes = [];
+const enemies = [], pshots = [], eshots = [], gems = [], gearDrops = [], parts = [], fx = [], skyLanterns = [], orbMeshes = [];
+const GEAR_POOL = [
+  { slot: 'weapon', name: 'Mũi Thương Sao Băng', stat: 'dmg', label: 'Sát thương', set: 'phohoi', setName: 'Phố Hội' },
+  { slot: 'weapon', name: 'Nỏ Đồng Kim Quy', stat: 'crit', label: 'Chí mạng', set: 'kimquy', setName: 'Kim Quy' },
+  { slot: 'weapon', name: 'Rìu Đá Núi Tản', stat: 'reach', label: 'Tầm đánh', set: 'sontinh', setName: 'Núi Tản' },
+  { slot: 'weapon', name: 'Kiếm Lửa Hội An', stat: 'rate', label: 'Tốc độ đánh', set: 'phohoi', setName: 'Phố Hội' },
+  { slot: 'armor', name: 'Giáp Vảy Giao Long', stat: 'guard', label: 'Giảm sát thương', set: 'kimquy', setName: 'Kim Quy' },
+  { slot: 'armor', name: 'Giáp Đá Sơn Tinh', stat: 'regen', label: 'Hồi máu đội dự bị', set: 'sontinh', setName: 'Núi Tản' },
+  { slot: 'armor', name: 'Áo Gấm Trấn Yểm', stat: 'guard', label: 'Giảm sát thương', set: 'phohoi', setName: 'Phố Hội' },
+  { slot: 'armor', name: 'Mộc Khiên Rùa Vàng', stat: 'guard', label: 'Giảm sát thương', set: 'kimquy', setName: 'Kim Quy' },
+  { slot: 'charm', name: 'Bùa Trăng Phố Hội', stat: 'skill', label: 'Sức mạnh kỹ năng', set: 'phohoi', setName: 'Phố Hội' },
+  { slot: 'charm', name: 'Ấn Ngọc Kim Quy', stat: 'cd', label: 'Giảm hồi chiêu', set: 'kimquy', setName: 'Kim Quy' },
+  { slot: 'charm', name: 'Ngọc Hồi Sinh', stat: 'heal', label: 'Hồi máu khi hạ địch', set: 'sontinh', setName: 'Núi Tản' },
+  { slot: 'charm', name: 'Chuông Gió Đêm Rằm', stat: 'speed', label: 'Tốc độ di chuyển', set: 'phohoi', setName: 'Phố Hội' },
+];
+const SLOT_NAMES = { weapon: 'Vũ khí', armor: 'Giáp', charm: 'Bùa hộ mệnh' };
+const GEAR_SETS = {
+  phohoi: { name: 'Phố Hội', two: 'Tăng 8% sức mạnh kỹ năng', three: 'Giảm 12% hồi chiêu' },
+  kimquy: { name: 'Kim Quy', two: 'Tăng 8% chí mạng', three: 'Đạn thường xuyên xuyên thêm 1 mục tiêu' },
+  sontinh: { name: 'Núi Tản', two: 'Giảm thêm 8% sát thương nhận vào', three: 'Hồi máu tốt hơn khi kết liễu' },
+};
+function gearValue(item) { return 0.05 + item.quality * 0.035 + item.level * 0.025; }
+function gearUpgradeCost(item) { return 12 + item.level * 8; }
+function gearValueLabel(item) { return item.stat === 'heal' ? `+${(gearValue(item) * 12).toFixed(1)} HP` : `+${Math.round(gearValue(item) * 100)}%`; }
+function gearStats() {
+  const out = { dmg: 0, guard: 0, skill: 0, crit: 0, reach: 0, rate: 0, regen: 0, cd: 0, heal: 0, speed: 0, pierce: 0 };
+  const sets = { phohoi: 0, kimquy: 0, sontinh: 0 };
+  for (const item of Object.values(S.equipped)) if (item) { out[item.stat] += gearValue(item); sets[item.set] = (sets[item.set] || 0) + 1; }
+  if (sets.phohoi >= 2) out.skill += 0.08;
+  if (sets.phohoi >= 3) out.cd += 0.12;
+  if (sets.kimquy >= 2) out.crit += 0.08;
+  if (sets.kimquy >= 3) out.pierce += 1;
+  if (sets.sontinh >= 2) out.guard += 0.08;
+  if (sets.sontinh >= 3) out.heal += 0.08;
+  return out;
+}
+function dropGear(position, guaranteed = false) {
+  const elite = guaranteed || Math.random() < 0.12;
+  const quality = guaranteed ? 3 : Math.random() < 0.14 + chapterIndex() * 0.025 ? 3 : elite ? 2 : 1;
+  const base = GEAR_POOL[Math.floor(Math.random() * GEAR_POOL.length)];
+  const item = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, ...base, quality, level: 0 };
+  const color = quality === 3 ? 0xffcf6b : quality === 2 ? 0x9be7ff : 0xd4d4e0;
+  const mesh = new THREE.Group();
+  const gem = new THREE.Mesh(G.ico, basic(color)); gem.scale.set(0.42, 0.55, 0.42); gem.position.y = 0.85; mesh.add(gem);
+  const halo = new THREE.Mesh(G.ring, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, side: THREE.DoubleSide })); halo.rotation.x = -Math.PI / 2; halo.scale.setScalar(0.72); halo.position.y = 0.1; mesh.add(halo);
+  mesh.position.set(position.x, 0, position.z); scene.add(mesh);
+  gearDrops.push({ mesh, item, phase: Math.random() * TAU });
+}
+function renderGear() {
+  const setCounts = Object.fromEntries(Object.keys(GEAR_SETS).map(id => [id, Object.values(S.equipped).filter(item => item?.set === id).length]));
+  const setSummary = Object.entries(GEAR_SETS).map(([id, set]) => `<div class="gear-set-line"><b>${set.name} ${setCounts[id]}/3</b> · 2 món: ${set.two} · 3 món: ${set.three}</div>`).join('');
+  $('gearSummary').innerHTML = `Tinh thạch: ${S.shards} · Cường hóa: 12–36 mảnh / cấp<div class="gear-set-summary">${setSummary}</div>`;
+  $('shardCount').textContent = `${S.shards} mảnh`;
+  $('gearGrid').innerHTML = Object.keys(SLOT_NAMES).map(slot => {
+    const equipped = S.equipped[slot];
+    const equippedMarkup = equipped ? `<div class="gear-item"><span>${equipped.name}<small>Cấp ${equipped.level + 1} · ${equipped.label} ${gearValueLabel(equipped)} · Bộ ${equipped.setName}</small></span><em>ĐANG MẶC</em></div><button type="button" class="big-btn" data-upgrade="${slot}" ${equipped.level >= 4 || S.shards < gearUpgradeCost(equipped) ? 'disabled' : ''}>Cường hóa · ${gearUpgradeCost(equipped)} mảnh</button>` : '<p>Chưa trang bị</p>';
+    const items = S.inventory.filter(item => item.slot === slot).map(item => `<button type="button" class="gear-item gear-q${item.quality}" data-equip="${item.id}"><span>${item.name}<small>${item.label} ${gearValueLabel(item)} · Bộ ${item.setName}</small></span><em>${['Thường', 'Hiếm', 'Huyền thoại'][item.quality - 1]} · ${item.level + 1}</em></button>`).join('') || '<p>Chưa tìm thấy món nào</p>';
+    return `<section class="gear-slot"><h3>${SLOT_NAMES[slot]}</h3>${equippedMarkup}${items}</section>`;
+  }).join('');
+}
+function openGear() { if (S.mode !== 'play') return; S.mode = 'gear'; renderGear(); $('gearOv').style.display = 'flex'; }
+function closeGear() { $('gearOv').style.display = 'none'; if (S.mode === 'gear') S.mode = 'play'; }
+$('gearGrid').addEventListener('click', event => {
+  const equip = event.target.closest('[data-equip]');
+  if (equip) { const item = S.inventory.find(entry => entry.id === equip.dataset.equip); if (item) { S.equipped[item.slot] = item; renderGear(); popNum(team.pos, 'ĐÃ TRANG BỊ', 'big', 3); } return; }
+  const upgrade = event.target.closest('[data-upgrade]');
+  if (upgrade) { const item = S.equipped[upgrade.dataset.upgrade]; if (item && item.level < 4 && S.shards >= gearUpgradeCost(item)) { S.shards -= gearUpgradeCost(item); item.level++; renderGear(); } }
+});
+$('closeGear').addEventListener('click', closeGear);
+$('gearOv').addEventListener('pointerdown', event => { if (event.target === $('gearOv')) closeGear(); });
 
 // ================= HUD: team cards =================
 const cards = HERO_DEFS.map((d, i) => {
   const el = document.createElement('div'); el.className = 'hc panel';
-  el.innerHTML = `<div class="av" style="background:${d.color}">${d.ch}</div><div class="hi"><div class="hn">${d.name}</div><div class="hr">${d.role}</div><div class="bar"><i></i></div></div>`;
+  el.innerHTML = `<div class="av portrait-${d.id}" role="img" aria-label="Chân dung ${d.name}"></div><div class="hi"><div class="hn">${d.name}</div><div class="hr">${d.role}</div><div class="hp-label"><span>Máu</span><span class="hp-value">${d.hp}/${d.hp}</span></div><div class="bar"><i></i></div></div>`;
   el.addEventListener('pointerdown', e => { e.stopPropagation(); if (S.mode === 'play') switchHero(i, false); });
   $('team').appendChild(el);
-  return { el, bar: el.querySelector('.bar>i') };
+  return { el, bar: el.querySelector('.bar>i'), hp: el.querySelector('.hp-value') };
 });
 
 // ================= FX helpers =================
@@ -636,7 +837,8 @@ function resolve(p, r) {
       if (m === l) p.x = c.minX - r; else if (m === rr) p.x = c.maxX + r; else if (m === t) p.z = c.minZ - r; else p.z = c.maxZ + r;
     }
   }
-  p.x = Math.max(-MAP, Math.min(MAP, p.x)); p.z = Math.max(-MAP, Math.min(MAP, p.z));
+  const edge = mapRadius();
+  p.x = Math.max(-edge, Math.min(edge, p.x)); p.z = Math.max(-edge, Math.min(edge, p.z));
 }
 const blocked = p => colliders.some(c => !c.disabled && c.shots && p.x > c.minX && p.x < c.maxX && p.z > c.minZ && p.z < c.maxZ);
 
@@ -648,6 +850,10 @@ const EN = {
   fox: { hp: 76, speed: 8.1, r: 0.72, dmg: 15, xp: 3, h: 2.1, col: 0xff9d47 },
   archer: { hp: 58, speed: 3.8, r: 0.64, dmg: 13, xp: 3, h: 2.8, col: 0x83d8d0 },
   sentinel: { hp: 390, speed: 2.7, r: 1.25, dmg: 26, xp: 8, h: 3.8, col: 0x9c9bb8 },
+  fireknight: { hp: 560, speed: 3.2, r: 1.12, dmg: 30, xp: 12, h: 4.2, col: 0xff743e },
+  riverwitch: { hp: 480, speed: 4.1, r: 0.92, dmg: 25, xp: 11, h: 3.7, col: 0x42d3c2 },
+  bat: { hp: 68, speed: 7.4, r: 0.58, dmg: 12, xp: 3, h: 2.2, col: 0xd06bff },
+  mimic: { hp: 210, speed: 3.6, r: 0.84, dmg: 19, xp: 5, h: 2.8, col: 0xffc857 },
 };
 function makeEnemyModel(type) {
   const g = new THREE.Group(); let mat, em;
@@ -704,6 +910,21 @@ function makeEnemyModel(type) {
     part(G.caps, mat, 1.05, 0.76, 0.9, 0, 1.8, 0, g);
     part(G.box, lam(0x9c9bb8), 1.35, 0.55, 0.3, 0, 1.8, 0.58, g);
     for (const s of [-1, 1]) { part(G.sph, basic(0xb9d5ff), 0.14, 0.16, 0.12, 0.3 * s, 1.95, 0.76, g, false); const horn = part(G.cone, mat, 0.18, 0.75, 0.18, 0.65 * s, 2.75, 0, g); horn.rotation.z = -0.5 * s; }
+  } else if (type === 'fireknight') {
+    em = 0x541308; mat = new THREE.MeshLambertMaterial({ color: 0x653126, emissive: em });
+    part(G.caps, mat, 0.68, 0.9, 0.62, 0, 1.7, 0, g);
+    part(G.box, lam(0xe2a347, 0x5d2808), 1.35, 0.22, 0.92, 0, 2.15, 0, g);
+    part(G.sph, lam(0x3c2527), 0.42, 0.43, 0.4, 0, 2.55, 0.08, g);
+    for (const s of [-1, 1]) { const horn = part(G.cone, lam(0xff9351, 0x8a2a0c), 0.2, 0.95, 0.2, 0.32 * s, 3.15, 0, g); horn.rotation.z = -0.48 * s; }
+    const blade = part(G.box, lam(0xffa657, 0xa7380d), 0.13, 0.16, 1.9, 0.85, 1.55, 0.35, g); blade.rotation.x = -0.35;
+    part(G.cone, lam(0x9a3324), 0.48, 1.2, 0.48, 0, 0.7, -0.5, g).rotation.x = Math.PI;
+  } else if (type === 'riverwitch') {
+    em = 0x063c43; mat = new THREE.MeshLambertMaterial({ color: 0x1d827a, emissive: em });
+    part(G.sph, mat, 0.62, 0.85, 0.5, 0, 1.8, 0, g, false);
+    part(G.cone, lam(0x5ad8c5), 0.34, 1.3, 0.34, 0, 2.75, 0, g);
+    for (const s of [-1, 1]) { const fin = part(G.cone, lam(0x50cbbb), 0.24, 1.1, 0.2, 0.72 * s, 1.65, 0, g); fin.rotation.z = -0.9 * s; part(G.sph, basic(0xc7fff2), 0.1, 0.1, 0.1, 0.2 * s, 1.95, 0.42, g, false); }
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.08, 7, 24), basic(0x63f2dc)); halo.rotation.x = Math.PI / 2; halo.position.y = 1.4; g.add(halo);
+    for (let i = 0; i < 3; i++) part(G.ico, basic(0x83fff0), 0.17, 0.24, 0.17, Math.cos(i * TAU / 3) * 0.9, 0.8, Math.sin(i * TAU / 3) * 0.9, g, false);
   } else {
     const style = chapterIndex();
     em = style === 1 ? 0x47202e : style === 2 ? 0x173b4c : 0x220a40;
@@ -717,6 +938,40 @@ function makeEnemyModel(type) {
       for (let i = 0; i < 4; i++) { const body = part(G.caps, mat, 0.88 - i * 0.08, 1.0, 0.88 - i * 0.08, 0, 1.4 + i * 0.95, -i * 0.82, g); body.rotation.x = Math.PI / 2; }
       part(G.sph, mat, 0.92, 0.72, 1.05, 0, 5.5, 0.8, g);
       for (const s of [-1, 1]) { const horn = part(G.cone, lam(0xd6c583), 0.23, 1.25, 0.23, 0.48 * s, 6.45, 0.7, g); horn.rotation.z = -0.48 * s; part(G.sph, basic(0xb7f4ff), 0.18, 0.16, 0.12, 0.35 * s, 5.6, 1.65, g, false); }
+    } else if (style === 3) {
+      em = 0x581b28; mat.color.setHex(0x612c3b);
+      part(G.caps, mat, 1.35, 1.1, 1.15, 0, 2.1, 0, g);
+      part(G.sph, lam(0x8b4553), 0.95, 0.92, 0.85, 0, 4.15, 0.2, g);
+      for (const s of [-1, 1]) {
+        const wing = part(G.cone, lam(0x9c5360), 1.15, 4.8, 0.42, 2.1 * s, 3.5, -0.3, g); wing.rotation.z = -0.95 * s;
+        part(G.sph, basic(0xff536f), 0.18, 0.16, 0.12, 0.38 * s, 4.25, 0.95, g, false);
+      }
+      const crown = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.22, 8, 32), basic(0xffcf6b)); crown.position.y = 5.2; g.add(crown);
+      part(G.box, lam(0x2e2635), 0.16, 0.16, 3, 0, 3, 1.2, g);
+    } else if (style === 4) {
+      em = 0x073c39; mat.color.setHex(0x14645e);
+      for (let i = 0; i < 5; i++) { const coil = part(G.caps, mat, 0.9 - i * 0.08, 1.0, 0.9 - i * 0.08, Math.sin(i * 0.9) * 1.25, 1.4 + i * 0.58, -i * 1.0, g); coil.rotation.x = Math.PI / 2; }
+      part(G.sph, mat, 1.05, 0.86, 1.3, 0, 4.7, 0.9, g);
+      for (const s of [-1, 1]) { const fin = part(G.cone, lam(0x6ee2bc), 0.22, 1.3, 0.22, 0.65 * s, 5.6, 0.5, g); fin.rotation.z = -0.48 * s; part(G.sph, basic(0x9dfff0), 0.18, 0.14, 0.12, 0.38 * s, 4.8, 1.95, g, false); }
+      const pearl = part(G.sph, basic(0xffcf6b), 0.5, 0.5, 0.5, 0, 3.5, 0.8, g, false);
+      pearl.material.transparent = true; pearl.material.opacity = 0.85;
+    } else if (type === 'bat') {
+      em = 0x4a1d63; mat = new THREE.MeshLambertMaterial({ color: 0x58316e, emissive: em });
+      part(G.sph, mat, 0.48, 0.62, 0.42, 0, 1.45, 0, g);
+      part(G.sph, lam(0xd1b0df), 0.38, 0.34, 0.36, 0, 1.88, 0.18, g);
+      for (const side of [-1, 1]) {
+        const wing = part(G.cone, mat, 0.62, 1.05, 0.18, side * 0.62, 1.45, -0.05, g); wing.rotation.z = side * Math.PI / 2.8;
+        const ear = part(G.cone, mat, 0.15, 0.48, 0.15, side * 0.22, 2.2, 0.1, g); ear.rotation.z = -side * 0.2;
+        part(G.sph, basic(0xff536f), 0.075, 0.075, 0.06, side * 0.13, 1.95, 0.48, g, false);
+      }
+    } else if (type === 'mimic') {
+      em = 0x563510; mat = new THREE.MeshLambertMaterial({ color: 0x79542b, emissive: em });
+      part(G.cyl, mat, 0.78, 1.1, 0.78, 0, 0.7, 0, g);
+      part(G.box, lam(0x382313), 1.5, 0.18, 1.18, 0, 1.25, 0, g);
+      part(G.caps, lam(0xa77a39), 0.75, 0.48, 0.72, 0, 1.6, 0, g);
+      part(G.sph, basic(0xff514d), 0.12, 0.1, 0.1, -0.24, 1.7, 0.64, g, false);
+      part(G.sph, basic(0xff514d), 0.12, 0.1, 0.1, 0.24, 1.7, 0.64, g, false);
+      for (const side of [-1, 1]) part(G.box, lam(0x55351e), 0.17, 0.72, 0.18, side * 0.72, 0.38, 0.1, g);
     } else {
       part(G.cone, mat, 2, 3.4, 2, 0, 1.7, 0, g);
       part(G.caps, mat, 1.3, 0.85, 1.3, 0, 3.4, 0, g);
@@ -728,36 +983,40 @@ function makeEnemyModel(type) {
   }
   return { g, mat, em };
 }
-const diffMult = () => (1 + 0.32 * S.lit) * (1 + 0.85 * (S.ng - 1));
+const diffMult = () => (1 + 0.18 * S.lit) * (1 + 0.32 * chapterIndex());
 function encounterType() {
   const r = Math.random(), stage = chapterIndex();
-  if (stage === 0) return S.lit >= 3 && r < 0.14 ? 'brute' : S.lit >= 1 && r < 0.36 ? 'wisp' : 'ghost';
-  if (stage === 1) return S.lit >= 2 && r < 0.12 ? 'sentinel' : r < 0.34 ? 'archer' : r < 0.62 ? 'fox' : r < 0.8 ? 'wisp' : 'ghost';
-  return S.lit >= 2 && r < 0.2 ? 'sentinel' : r < 0.42 ? 'archer' : r < 0.64 ? 'fox' : r < 0.82 ? 'wisp' : 'ghost';
+  if (stage === 0) return S.lit >= 3 && r < 0.14 ? 'brute' : S.lit >= 1 && r < 0.3 ? 'wisp' : r < 0.5 ? 'bat' : 'ghost';
+  if (stage === 1) return S.lit >= 2 && r < 0.12 ? 'sentinel' : r < 0.3 ? 'mimic' : r < 0.48 ? 'archer' : r < 0.66 ? 'fox' : r < 0.84 ? 'wisp' : 'ghost';
+  if (stage === 2) return S.lit >= 3 && r < 0.2 ? 'fireknight' : S.lit >= 2 && r < 0.36 ? 'sentinel' : r < 0.52 ? 'bat' : r < 0.68 ? 'archer' : r < 0.84 ? 'fox' : 'wisp';
+  if (stage === 3) return S.lit >= 2 && r < 0.22 ? 'fireknight' : r < 0.38 ? 'mimic' : r < 0.56 ? 'archer' : r < 0.72 ? 'riverwitch' : r < 0.86 ? 'fox' : 'ghost';
+  return S.lit >= 2 && r < 0.25 ? 'riverwitch' : r < 0.42 ? 'fireknight' : r < 0.58 ? 'sentinel' : r < 0.73 ? 'bat' : r < 0.86 ? 'wisp' : 'mimic';
 }
 function spawnEnemy(type, x, z) {
   if (x === undefined) {
     let ok = false;
     for (let k = 0; k < 10 && !ok; k++) {
       const a = Math.random() * TAU, r = rand(24, 31);
-      x = Math.max(-MAP + 2, Math.min(MAP - 2, team.pos.x + Math.cos(a) * r));
-      z = Math.max(-MAP + 2, Math.min(MAP - 2, team.pos.z + Math.sin(a) * r));
+  const edge = mapRadius();
+  x = Math.max(-edge + 2, Math.min(edge - 2, team.pos.x + Math.cos(a) * r));
+  z = Math.max(-edge + 2, Math.min(edge - 2, team.pos.z + Math.sin(a) * r));
       ok = !insideHouse(x, z, 1) && !(z > RIVER.z0 - 1 && z < RIVER.z1 + 1) && !LANTERNS.some(L => L.lit && Math.hypot(x - L.x, z - L.z) < 11) && Math.hypot(x - team.pos.x, z - team.pos.z) > 18;
     }
     if (!ok) return;
   }
   const d = EN[type], { g, mat, em } = makeEnemyModel(type);
   g.position.set(x, 0, z); scene.add(g);
-  const hp = d.hp * diffMult();
-  enemies.push({ type, g, mat, em, hp, max: hp, r: d.r, speed: d.speed * (1 + 0.06 * (S.ng - 1)), dmg: d.dmg * (1 + 0.15 * S.lit) * (1 + 0.4 * (S.ng - 1)), xp: d.xp, h: d.h, col: d.col, atkT: rand(0.5, 1.5), stun: 0, kb: new V3(), flash: 0, ph: Math.random() * 10, orbT: 0, pounceT: 0, pounceDir: new V3(), dead: false });
+  const levelThreat = 1 + Math.min(0.65, Math.max(0, S.level - 1) * 0.025);
+  const hp = d.hp * diffMult() * levelThreat;
+  enemies.push({ type, g, mat, em, hp, max: hp, r: d.r, speed: d.speed * (1 + 0.06 * (S.ng - 1)), dmg: d.dmg * (1 + 0.15 * S.lit) * (1 + 0.4 * (S.ng - 1)) * levelThreat, xp: d.xp, h: d.h, col: d.col, atkT: rand(0.5, 1.5), stun: 0, kb: new V3(), flash: 0, ph: Math.random() * 10, orbT: 0, pounceT: 0, pounceDir: new V3(), dead: false });
   burst({ x, y: 1, z }, 0x6a2cff, 6, 4, 0.5, 0.15);
 }
 function spawnBoss() {
   const { g, mat, em } = makeEnemyModel('boss');
   g.position.set(0, 0, 0); scene.add(g);
   const stage = chapterIndex();
-  const hp = (stage === 0 ? 3600 : stage === 1 ? 4600 : 5400) * (1 + Math.min(0.65, 0.05 * (S.level - 1)));
-  const colors = [0xb04cff, 0xd77a9d, 0x54c9df];
+  const hp = [3600, 4600, 5400, 6800, 8200][stage] * (1 + Math.min(0.65, 0.05 * (S.level - 1)));
+  const colors = [0xb04cff, 0xd77a9d, 0x54c9df, 0xff657e, 0x54e0ca];
   const b = { type: 'boss', g, mat, em, hp, max: hp, r: 2.2, speed: 4.2 + stage * 0.25, dmg: 18 + stage * 3, xp: 60, h: 7.5, col: colors[stage], chapter: stage, atkT: 1, stun: 0, kb: new V3(), flash: 0, ph: 0, orbT: 0, dead: false, pt: 2.5, pi: 0, dashT: 0, dd: new V3() };
   enemies.push(b); S.boss = b; S.bossSpawned = true;
   $('bossHp').style.background = `linear-gradient(90deg, #${colors[stage].toString(16).padStart(6, '0')}, #ffcf6b)`;
@@ -766,7 +1025,8 @@ function spawnBoss() {
 }
 function hurtEnemy(e, dmg, kx = 0, kz = 0, kb = 0, silent = false) {
   if (e.dead) return;
-  const crit = !silent && Math.random() < 0.12;
+  const critChance = Math.min(0.5, 0.12 + gearStats().crit);
+  const crit = !silent && Math.random() < critChance;
   const d = Math.max(1, Math.round(dmg * (crit ? 2 : 1)));
   e.hp -= d; e.flash = 0.08;
   if (kb && e.type !== 'boss') { const l = Math.hypot(kx, kz) || 1; e.kb.x += kx / l * kb; e.kb.z += kz / l * kb; }
@@ -774,12 +1034,17 @@ function hurtEnemy(e, dmg, kx = 0, kz = 0, kb = 0, silent = false) {
   if (e.hp <= 0) killEnemy(e);
 }
 function killEnemy(e) {
+  const lootPosition = e.g.position.clone();
   e.dead = true; scene.remove(e.g);
-  burst({ x: e.g.position.x, y: 1.3, z: e.g.position.z }, e.col, e.type === 'boss' ? 60 : 12, e.type === 'boss' ? 14 : 7, 0.7, 0.2);
+  burst({ x: lootPosition.x, y: 1.3, z: lootPosition.z }, e.col, e.type === 'boss' ? 60 : 12, e.type === 'boss' ? 14 : 7, 0.7, 0.2);
   S.kills++;
-  if (S.mods.killHeal) heal(team.heroes[team.active], S.mods.killHeal, false);
+  S.shards += e.type === 'boss' ? 12 : 1;
+  const killHeal = S.mods.killHeal + gearStats().heal * 12;
+  if (killHeal > 0) heal(team.heroes[team.active], killHeal, false);
+  const elite = ['brute', 'sentinel', 'fireknight', 'riverwitch', 'mimic'].includes(e.type);
+  if (e.type === 'boss' || Math.random() < (elite ? 0.48 : 0.16)) dropGear(lootPosition, e.type === 'boss');
   if (e.type === 'boss') { S.boss = null; $('boss').style.display = 'none'; onBossDead(); return; }
-  dropGem(e.g.position, e.xp);
+  dropGem(lootPosition, e.xp);
 }
 function aoe(p, r, dmg, kb = 0, stun = 0, skip = null) {
   for (const e of enemies) {
@@ -807,30 +1072,37 @@ function enemyShot(x, z, ang, speed, dmg, color, size = 0.38) {
 }
 function slashFx(p, dir, color) {
   const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide });
-  const m = new THREE.Mesh(new THREE.TorusGeometry(3.05, 0.13, 8, 36, Math.PI * 0.78), mat);
-  m.position.set(p.x, 1.35, p.z);
+  const m = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.2, 8, 36, Math.PI * 0.86), mat);
+  m.position.set(p.x + dir.x * 2.2, 1.45, p.z + dir.z * 2.2);
   m.rotation.set(Math.PI / 2, Math.atan2(dir.x, dir.z) - Math.PI * 0.39, 0);
   scene.add(m);
-  fx.push({ m, t: 0, dur: 0.24, dispose: true, upd: k => { m.scale.setScalar(0.72 + k * 0.4); mat.opacity = 0.95 * (1 - k); } });
+  fx.push({ m, t: 0, dur: 0.22, dispose: true, upd: k => { m.scale.setScalar(0.72 + k * 0.28); mat.opacity = 0.95 * (1 - k); } });
 }
 function basicAttack(H, dir) {
   const A = H.def.atk, kq = H.def.id === 'nothan' && team.kimquyT > 0;
   if (A.kind === 'melee') {
+    team.swingT = 0.24;
     slashFx(team.pos, dir, A.color);
+    let hit = false;
     for (const e of enemies) {
       if (e.dead) continue;
       const dx = e.g.position.x - team.pos.x, dz = e.g.position.z - team.pos.z;
       const distance = Math.hypot(dx, dz) || 1;
       const facing = (dx * dir.x + dz * dir.z) / distance;
-      if (distance < 4.1 + e.r && facing > 0.12) hurtEnemy(e, A.dmg, dir.x, dir.z, 4);
+      const gear = gearStats();
+      if (distance < 5.8 * (1 + gear.reach) + e.r && facing > 0.12) {
+        hurtEnemy(e, A.dmg * (1 + gear.dmg), dir.x, dir.z, 8.5); hit = true;
+        burst({ x: e.g.position.x, y: 1.4, z: e.g.position.z }, 0xffd18a, 5, 5, 0.22, 0.09);
+      }
     }
-    burst({ x: team.pos.x + dir.x * 2.2, y: 1.35, z: team.pos.z + dir.z * 2.2 }, A.color, 8, 6, 0.32, 0.12);
+    if (hit) burst({ x: team.pos.x + dir.x * 1.8, y: 1.35, z: team.pos.z + dir.z * 1.8 }, A.color, 5, 5, 0.25, 0.1);
     return;
   }
+  const gear = gearStats();
   const n = 1 + S.mods.proj + (kq ? 2 : 0), base = Math.atan2(dir.x, dir.z);
   const ox = team.pos.x + dir.x * 0.8, oz = team.pos.z + dir.z * 0.8;
   for (let i = 0; i < n; i++) {
-    shoot(ox, oz, base + (i - (n - 1) / 2) * 0.13, A.speed, A.dmg * (kq ? 1.3 : 1), A.life, A.pierce + (kq ? 3 : 0), A.size, kq ? 0xffd700 : A.color, A.splash, A.kind);
+    shoot(ox, oz, base + (i - (n - 1) / 2) * 0.13, A.speed, A.dmg * (1 + gear.dmg) * (kq ? 1.3 : 1), A.life, A.pierce + (kq ? 3 : 0) + gear.pierce, A.size, kq ? 0xffd700 : A.color, A.splash, A.kind);
   }
 }
 
@@ -846,6 +1118,7 @@ function hurtPlayer(a) {
   if (S.mode !== 'play' || team.dashT > 0 || team.invT > 0) return;
   const H = activeHero();
   if (team.shieldT > 0) a *= 0.25;
+  a *= 1 - Math.min(0.45, gearStats().guard);
   a = Math.round(a); H.hp -= a; team.invT = 0.12; hurtFlash = 0.35;
   popNum(team.pos, '-' + a, 'hurt', 2.6);
   if (H.hp <= 0) {
@@ -862,7 +1135,7 @@ function switchHero(i, forced) {
   activeHero().model.visible = false;
   team.active = i;
   const H = activeHero(); H.model.visible = true;
-  team.swapCd = 5 * S.mods.cd;
+  team.swapCd = 5 * S.mods.cd * Math.max(0.58, 1 - gearStats().cd);
   aoe(team.pos, 5.5, 45 * S.mods.dmg, 9, 0.5);
   ringFx(team.pos, 6, H.def.hex, 0.5);
   burst({ x: team.pos.x, y: 1.2, z: team.pos.z }, H.def.hex, 22, 9, 0.6, 0.18);
@@ -872,38 +1145,93 @@ function switchHero(i, forced) {
 function cycleSwap() {
   for (let k = 1; k < 3; k++) { const i = (team.active + k) % 3; if (!team.heroes[i].dead) { switchHero(i, false); return; } }
 }
+function cleave(dir, range, facingMin, damage, knockback = 8, stun = 0) {
+  const facingDir = dir.clone().normalize();
+  let hit = false;
+  for (const e of enemies) {
+    if (e.dead) continue;
+    const dx = e.g.position.x - team.pos.x, dz = e.g.position.z - team.pos.z;
+    const distance = Math.hypot(dx, dz) || 1;
+    if (distance <= range + e.r && (dx * facingDir.x + dz * facingDir.z) / distance > facingMin) {
+      hurtEnemy(e, damage, facingDir.x, facingDir.z, knockback);
+      if (stun) e.stun = Math.max(e.stun, e.type === 'boss' ? stun * 0.35 : stun);
+      burst({ x: e.g.position.x, y: 1.5, z: e.g.position.z }, activeHero().def.hex, 7, 6, 0.28, 0.08);
+      hit = true;
+    }
+  }
+  return hit;
+}
+function skillRank(heroId, slot) { return S.skillRanks[heroId]?.[slot - 1] || 0; }
+function lineAttack(dir, range, width, damage, knockback = 10, stun = 0) {
+  const aim = dir.clone().normalize();
+  let hit = false;
+  for (const e of enemies) {
+    if (e.dead) continue;
+    const dx = e.g.position.x - team.pos.x, dz = e.g.position.z - team.pos.z;
+    const along = dx * aim.x + dz * aim.z;
+    const across = Math.abs(dx * aim.z - dz * aim.x);
+    if (along > 0 && along < range + e.r && across < width + e.r) {
+      hurtEnemy(e, damage, aim.x, aim.z, knockback);
+      if (stun) e.stun = Math.max(e.stun, e.type === 'boss' ? stun * 0.35 : stun);
+      burst({ x: e.g.position.x, y: 1.4, z: e.g.position.z }, activeHero().def.hex, 8, 7, 0.3, 0.08);
+      hit = true;
+    }
+  }
+  return hit;
+}
 function useSkill(slot) {
-  if (S.mode !== 'play') return;
-  const H = activeHero(), id = H.def.id, key = slot === 1 ? 'cd1' : 'cd2';
-  if (H[key] > 0) return;
-  H[key] = H.def['s' + slot].cd * S.mods.cd;
-  const p = team.pos, dm = S.mods.dmg * S.mods.skill;
+  if (S.mode !== 'play' || slot < 1 || slot > 4) return;
+  const H = activeHero(), id = H.def.id, key = `cd${slot}`, skill = H.def[`s${slot}`];
+  if (!skill || H[key] > 0) return;
+  const rank = skillRank(id, slot), gear = gearStats();
+  H[key] = skill.cd * S.mods.cd * Math.max(0.58, 1 - rank * 0.04 - gear.cd);
+  const p = team.pos, dm = S.mods.dmg * S.mods.skill * (1 + gear.dmg + gear.skill) * (1 + rank * 0.16);
   const moveDir = new V3(inputX, 0, inputZ);
   const dir = moveDir.lengthSq() > 0.01 ? moveDir.normalize() : team.aim.clone();
+  const base = Math.atan2(team.aim.x, team.aim.z);
   if (id === 'giong' && slot === 1) {
-    team.dashT = 0.24; team.dashDir.copy(dir); team.dashHit.clear(); team.face = Math.atan2(dir.x, dir.z);
-    popNum(p, 'THIÊN MÃ XUNG!', 'big', 3.4);
+    team.dashT = 0.24 + rank * 0.015; team.dashDir.copy(dir); team.dashHit.clear(); team.face = Math.atan2(dir.x, dir.z);
+    ringFx(p, 2.4, 0xffcf6b, 0.22); popNum(p, 'THIÊN MÃ XUNG!', 'big', 3.4);
+  } else if (id === 'giong' && slot === 2) {
+    team.swingT = 0.24; cleave(dir, 7, -0.12, 86 * dm, 12, 0.25); slashFx(p, dir, 0xffa33b); ringFx(p, 5.5, 0xffcf6b, 0.35);
+    popNum(p, 'QUÉT THƯƠNG!', 'big', 3.2);
+  } else if (id === 'giong' && slot === 3) {
+    team.swingT = 0.24; lineAttack(dir, 10.5, 1.35, 132 * dm, 16, 0.55); slashFx(p, dir, 0xff4a27); ringFx({ x: p.x + dir.x * 8, z: p.z + dir.z * 8 }, 2.4, 0xff7a2f, 0.3);
+    burst({ x: p.x + dir.x * 8, y: 1.4, z: p.z + dir.z * 8 }, 0xff7a2f, 26, 10, 0.55, 0.16);
+    popNum(p, 'LONG HỎA TRẢM!', 'big', 3.4);
   } else if (id === 'giong') {
-    aoe(p, 7.5, 95 * dm, 12, 0.4);
-    ringFx(p, 8, 0xff7a2f, 0.5); ringFx(p, 5, 0xffd84a, 0.35);
-    burst({ x: p.x, y: 1, z: p.z }, 0xff7a2f, 34, 13, 0.6, 0.2);
+    team.swingT = 0.32; aoe(p, 9.5 + rank * 0.35, 160 * dm, 16, 0.8); ringFx(p, 10 + rank * 0.35, 0xff7a2f, 0.65); ringFx(p, 6, 0xffd84a, 0.4);
+    burst({ x: p.x, y: 1.2, z: p.z }, 0xff7a2f, 40, 14, 0.7, 0.2); popNum(p, 'CHẤN ĐỊA!', 'big', 3.4);
   } else if (id === 'nothan' && slot === 1) {
-    const base = Math.atan2(team.aim.x, team.aim.z);
-    for (let i = 0; i < 13; i++) shoot(p.x, p.z, base + (i - 6) * 0.11, 50, 22, 0.6, 1, 0.22, 0xffe066, 0, 'arrow');
-    ringFx(p, 3, 0xffd84a, 0.3);
-  } else if (id === 'nothan') {
-    team.kimquyT = 5; ringFx(p, 7, 0xffd700, 0.7);
-    burst({ x: p.x, y: 1.5, z: p.z }, 0xffd700, 30, 8, 0.8, 0.18);
+    const arrows = 3 + Math.floor(rank / 2) * 2;
+    for (let i = 0; i < arrows; i++) shoot(p.x, p.z, base + (i - (arrows - 1) / 2) * 0.055, 50, 42 * dm, 0.8, 1 + gear.pierce, 0.24, 0xffe066, 0, 'arrow');
+    ringFx(p, 3, 0xffd84a, 0.3); popNum(p, 'TAM LIÊN TIỄN!', 'big', 3.2);
+  } else if (id === 'nothan' && slot === 2) {
+    team.kimquyT = 5 + rank * 0.7; ringFx(p, 7, 0xffd700, 0.7); burst({ x: p.x, y: 1.5, z: p.z }, 0xffd700, 30, 8, 0.8, 0.18);
     popNum(p, 'NỎ THẦN KIM QUY!', 'big', 3.4);
+  } else if (id === 'nothan' && slot === 3) {
+    const arrows = 3 + Math.floor(rank / 3) * 2;
+    for (let i = 0; i < arrows; i++) shoot(p.x, p.z, base + (i - (arrows - 1) / 2) * 0.07, 58, 72 * dm, 1.2, 8 + rank * 2 + gear.pierce, 0.3, 0xfff0a0, 0, 'arrow');
+    ringFx(p, 4, 0xffd84a, 0.42); popNum(p, 'XUYÊN TÂM TIỄN!', 'big', 3.2);
+  } else if (id === 'nothan') {
+    const targets = enemies.filter(e => !e.dead && Math.hypot(e.g.position.x - p.x, e.g.position.z - p.z) < 24).slice(0, 12 + rank * 2);
+    for (const e of targets) { const angle = Math.atan2(e.g.position.x - p.x, e.g.position.z - p.z); shoot(p.x, p.z, angle, 48, 62 * dm, 0.8, 2 + gear.pierce, 0.26, 0xffcf6b, 0, 'arrow'); }
+    ringFx(p, 12, 0xffd84a, 0.55); popNum(p, 'MƯA TÊN VÀNG!', 'big', 3.2);
   } else if (id === 'sontinh' && slot === 1) {
     for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; spikeFx(p.x + Math.cos(a) * 3.5, p.z + Math.sin(a) * 3.5, 0); }
     for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + 0.2; spikeFx(p.x + Math.cos(a) * 7, p.z + Math.sin(a) * 7, 0.12); }
-    aoe(p, 8.5, 75 * dm, 5, 1.7);
-    ringFx(p, 9, 0x8be0a0, 0.6);
+    aoe(p, 8.5 + rank * 0.35, 75 * dm, 5, 1.7); ringFx(p, 9 + rank * 0.35, 0x8be0a0, 0.6);
+  } else if (id === 'sontinh' && slot === 2) {
+    for (const h of team.heroes) heal(h, h.max * Math.min(0.58, 0.35 + rank * 0.04), h === H);
+    team.shieldT = 3.5 + rank * 0.35; ringFx(p, 6, 0x7dffb0, 0.6); burst({ x: p.x, y: 1.5, z: p.z }, 0x7dffb0, 26, 6, 0.9, 0.16);
+    popNum(p, 'HỘ SƠN!', 'big', 3.2);
+  } else if (id === 'sontinh' && slot === 3) {
+    const target = nearestEnemy(p, 22);
+    if (target) { spikeFx(target.g.position.x, target.g.position.z, 0); aoe(target.g.position, 4.8 + rank * 0.25, 96 * dm, 4, 2.1 + rank * 0.15); ringFx(target.g.position, 5, 0x5dd39e, 0.5); }
+    popNum(p, 'RỄ TRÓI CHÂN!', 'big', 3.2);
   } else {
-    for (const h of team.heroes) heal(h, h.max * 0.35, h === H);
-    team.shieldT = 3.5; ringFx(p, 6, 0x7dffb0, 0.6);
-    burst({ x: p.x, y: 1.5, z: p.z }, 0x7dffb0, 26, 6, 0.9, 0.16);
+    for (let i = 0; i < 20; i++) { const a = i / 20 * TAU; spikeFx(p.x + Math.cos(a) * 9, p.z + Math.sin(a) * 9, 0.08); }
+    aoe(p, 11 + rank * 0.35, 135 * dm, 11, 1.8); ringFx(p, 12 + rank * 0.35, 0x8be0a0, 0.68); popNum(p, 'ĐỊA CHẤN!', 'big', 3.4);
   }
 }
 
@@ -929,19 +1257,37 @@ const UPGS = [
   { id: 'bolt', tag: 'SÉT', name: 'Sấm Sét Âm Dương', desc: 'Tia sét tự động giáng xuống kẻ địch gần nhất.', max: 5, apply: () => S.mods.bolt++ },
   { id: 'heal', tag: 'HỒN', name: 'Hút Hồn Bóng Ma', desc: 'Hồi 2 máu mỗi khi hạ một kẻ địch.', max: 4, apply: () => S.mods.killHeal += 2 },
   { id: 'magnet', tag: 'HÚT', name: 'Từ Thạch Cổ', desc: '+60% bán kính hút ngọc kinh nghiệm.', max: 3, apply: () => S.mods.magnet *= 1.6 },
-  { id: 'skill', tag: 'KỸ NĂNG', name: 'Ấn Linh Thần', desc: '+18% sức mạnh kỹ năng cho cả ba vai trò.', max: 5, apply: () => S.mods.skill *= 1.18 },
+  { id: 'skill', tag: 'KỸ NĂNG', name: 'Ấn Linh Thần', desc: '+12% sức mạnh cho toàn bộ kỹ năng.', max: 5, apply: () => S.mods.skill *= 1.12 },
   { id: 'awakening', tag: 'THỨC TỈNH', name: 'Hào Quang Phố Hội', desc: '+8% sát thương toàn đội.', max: 99, apply: () => S.mods.dmg *= 1.08 },
 ];
+function skillUpgradePool() {
+  const hero = activeHero().def;
+  return [1, 2, 3, 4].map(slot => {
+    const rank = skillRank(hero.id, slot), skill = hero[`s${slot}`];
+    if (rank >= 5) return null;
+    return {
+      id: `skill-${hero.id}-${slot}`, tag: `${['Q', 'W', 'E', 'R'][slot - 1]} · KỸ NĂNG`, name: `${skill.name} · Tinh thông`,
+      desc: `Tăng sát thương và hiệu quả ${skill.name}; hồi chiêu ngắn hơn 4%.`, max: 5,
+      apply: () => { S.skillRanks[hero.id][slot - 1]++; },
+    };
+  }).filter(Boolean);
+}
 function openLevelUp() {
   S.xp -= S.xpNeed; S.level++; S.xpNeed = Math.round(12 + S.level * 7.5);
   S.mode = 'levelup';
-  const pool = UPGS.filter(u => (S.upLv[u.id] || 0) < u.max).sort(() => Math.random() - 0.5).slice(0, 3);
+  const general = UPGS.filter(u => (S.upLv[u.id] || 0) < u.max).sort(() => Math.random() - 0.5);
+  const skillPool = skillUpgradePool();
+  const skillChoice = skillPool[Math.floor(Math.random() * skillPool.length)];
+  const pool = S.level % 2 === 0 && skillChoice
+    ? [...general.slice(0, 2), skillChoice]
+    : general.slice(0, 3);
   const c = $('cards'); c.innerHTML = '';
   for (const u of pool) {
     const el = document.createElement('button'); el.className = 'card panel'; el.style.color = 'inherit'; el.style.fontFamily = 'inherit';
     el.innerHTML = `<span class="tag">${u.tag}</span><h3>${u.name}</h3><p>${u.desc}</p><div class="lv">Cấp ${(S.upLv[u.id] || 0) + 1} / ${u.max}</div>`;
     el.addEventListener('click', () => {
       u.apply(); S.upLv[u.id] = (S.upLv[u.id] || 0) + 1;
+      updSkillLabels();
       $('lvl').style.display = 'none'; S.mode = 'play';
       ringFx(team.pos, 6, 0xffcf6b, 0.6);
       if (S.xp >= S.xpNeed) openLevelUp();
@@ -960,9 +1306,11 @@ const SPK = {
   boss: { name: 'Hắc Nguyệt Vương', color: '#b04cff', ch: 'H' },
 };
 const CHAPTER_INTROS = [
-  [['ong', 'Đêm Rằm, Hắc Nguyệt Vương nuốt mất ánh trăng. Năm ngọn đèn thiêng ở Phố Hội là con đường duy nhất dẫn ánh sáng trở về.'], ['giong', 'Ta là Thánh Gióng. Trước kia ta chỉ biết lao thẳng vào bóng tối — giờ ta sẽ học cách giữ mọi người an toàn.'], ['nothan', 'Ta sẽ yểm trợ từ xa. Đổi vai cho đúng lúc, và đừng để lũ quỷ tách đội hình.'], ['sontinh', 'Ánh đèn hồi máu cho người sống, thiêu đốt bóng ma. Theo cột sáng và cùng thắp từng ngọn.']],
+  [['ong', 'Đây là truyện phóng tác: Thánh Gióng, An Dương Vương và Sơn Tinh thuộc những tích truyện khác nhau; cuộc gặp gỡ, Hắc Nguyệt Vương và hành trình năm chương này là hư cấu. Bản đồ cũng lấy cảm hứng từ địa danh thật, không phải địa lý tỷ lệ chính xác.'], ['ong', 'Đêm Rằm, Hắc Nguyệt Vương nuốt mất ánh trăng. Năm ngọn đèn thiêng ở Phố Hội là con đường duy nhất dẫn ánh sáng trở về.'], ['giong', 'Ta là Thánh Gióng. Trước kia ta chỉ biết lao thẳng vào bóng tối — giờ ta sẽ học cách giữ mọi người an toàn.'], ['nothan', 'Ta sẽ yểm trợ từ xa. Đổi vai cho đúng lúc, và đừng để lũ quỷ tách đội hình.'], ['sontinh', 'Ánh đèn hồi máu cho người sống, thiêu đốt bóng ma. Theo cột sáng và cùng thắp từng ngọn.']],
   [['ong', 'Cánh cổng Rừng Trúc chỉ mở khi năm đèn Phố Hội cùng sáng. Nhưng một linh hồn đang khóa lối bằng rễ cây.'], ['giong', 'Ta sẽ không xem bà ấy là kẻ thù trước khi nghe câu chuyện của bà.']],
   [['nothan', 'Hoàng Thành trên mây không có đường quay lui. Hắc Nguyệt từng là người bảo vệ mặt trăng — ta tin ông vẫn còn nghe được chúng ta.'], ['giong', 'Lần này ta sẽ không chiến đấu để chứng minh mình mạnh. Ta sẽ chiến đấu để không ai phải gánh nỗi đau một mình.']],
+  [['ong', 'Một làn sương đen tràn qua Sài Gòn. Từ Chợ Bến Thành đến Landmark 81, mỗi ngọn đèn là một nhịp tim của thành phố.'], ['giong', 'Đường phố chật hẹp, nhưng chúng ta có cả thành phố đứng sau lưng.']],
+  [['ong', 'Từ Sài Gòn về miền Tây, dòng Mê Kông đang đổi màu. Người dân vẫn chèo xuồng mang đèn đi tìm nhau.'], ['sontinh', 'Giữa sông nước, quái vật sẽ tìm cách kéo ta khỏi bờ. Hãy phối hợp và giữ đội hình.']],
 ];
 let dlgQ = [], dlgDone = null, dlgText = '', dlgShown = 0;
 function say(lines, done) {
@@ -1000,9 +1348,9 @@ function onBossDead() {
   for (const e of enemies) if (!e.dead) { e.dead = true; scene.remove(e.g); burst({ x: e.g.position.x, y: 1, z: e.g.position.z }, 0xffcf6b, 6, 5, 0.5, 0.15); }
   for (let k = 0; k < 40; k++) addSkyLantern(rand(-40, 40), rand(-40, 40), rand(0, 20));
   updateWorldLight(true);
-  const ending = chapterIndex() === 2
-    ? [['boss', 'Ta nhớ rồi... ánh trăng không xua đi nỗi đau. Nó chỉ cho ta thấy ai đang ở bên cạnh.'], ['giong', 'Không ai phải canh giữ bóng tối một mình nữa. Cùng trở về thôi.'], ['ong', 'Ba miền đã nối lại lời thề. Người giữ đèn không còn là một chiến binh đơn độc — mà là cả một cộng đồng.']]
-    : [['boss', 'Ánh sáng này... ta đã quên mất nó có thể sưởi ấm.'], ['ong', chapterIndex() === 0 ? 'Bạch Cốt Nương đang gọi từ Rừng Trúc. Hành trình chưa dừng ở bờ sông.' : 'Lối lên Hoàng Thành đã mở. Trên đó, kẻ giữ trăng đang chờ một lời đáp.']];
+  const ending = chapterIndex() === CHAPTERS.length - 1
+    ? [['boss', 'Ta nhớ rồi... dòng sông chỉ bình yên khi mọi người cùng gìn giữ nó.'], ['giong', 'Từ Phố Hội đến miền Tây, chúng ta đã đi qua năm miền đất bằng lòng can đảm.'], ['ong', 'Năm ngọn đèn trên mỗi miền đã sáng. Hành trình khép lại, nhưng những câu chuyện vẫn còn được kể.']]
+    : [['boss', 'Ánh sáng này... ta đã quên mất nó có thể sưởi ấm.'], ['ong', `Ánh đèn đã mở lối đến ${CHAPTERS[chapterIndex() + 1].region}. Hành trình vẫn còn tiếp tục.`]];
   say(ending, () => showEnd(true));
 }
 
@@ -1018,13 +1366,19 @@ function applyChapterTheme() {
   for (const mat of mapMats.roofs) mat.color.setHex(p.roof);
   for (const mat of mapMats.foliage) mat.color.setHex(p.foliage);
   chapterLandmarks.forEach((landmark, i) => { if (landmark) landmark.visible = i === chapterIndex(); });
+  const edge = mapRadius();
+  boundaryWalls[0].scale.set(edge * 2 + 4, 1.4, 1); boundaryWalls[0].position.z = -(edge + 1.5);
+  boundaryWalls[2].scale.set(edge * 2 + 4, 1.4, 1); boundaryWalls[2].position.z = edge + 1.5;
+  boundaryWalls[1].scale.set(1, 1.4, edge * 2 + 4); boundaryWalls[1].position.x = -(edge + 1.5);
+  boundaryWalls[3].scale.set(1, 1.4, edge * 2 + 4); boundaryWalls[3].position.x = edge + 1.5;
+  deepForestTrees.forEach(group => { group.visible = chapterIndex() === 1 || chapterIndex() === 4; });
   houseGroups.forEach(group => { group.visible = chapterIndex() === 0; });
-  treeGroups.forEach(group => { group.visible = chapterIndex() !== 2; });
+  treeGroups.forEach(group => { group.visible = chapterIndex() !== 2 && chapterIndex() !== 3; });
   houseColliders.forEach(collider => { collider.disabled = chapterIndex() !== 0; });
-  treeColliders.forEach(collider => { collider.disabled = chapterIndex() === 2; });
+  treeColliders.forEach(collider => { collider.disabled = chapterIndex() === 2 || chapterIndex() === 3; });
   LANTERNS.forEach((lantern, i) => { lantern.name = CHAPTER_LANTERNS[chapterIndex()][i]; });
   SPK.boss.name = chapter().boss;
-  SPK.boss.color = ['#b04cff', '#d77a9d', '#54c9df'][chapterIndex()];
+  SPK.boss.color = ['#b04cff', '#d77a9d', '#54c9df', '#ff657e', '#54e0ca'][chapterIndex()];
   redrawMinimapStatic();
 }
 function updateWorldLight(full = false) {
@@ -1036,7 +1390,7 @@ function updateWorldLight(full = false) {
   const p = chapter().palette;
   scene.fog.color.setHex(p.dark).lerp(new THREE.Color(p.light), Math.min(1, k)); scene.background.copy(scene.fog.color);
   scene.fog.density = 0.017 - 0.006 * Math.min(1, k);
-  brazier.color.setHex(k >= 1 ? 0xffcf6b : chapterIndex() === 1 ? 0x63d9a5 : chapterIndex() === 2 ? 0x54c9df : 0xb05cff);
+  brazier.color.setHex(k >= 1 ? 0xffcf6b : [0xb05cff, 0x63d9a5, 0x54c9df, 0xff657e, 0x54e0ca][chapterIndex()]);
 }
 function addSkyLantern(x, z, y) {
   if (skyLanterns.length > 80) { const o = skyLanterns.shift(); scene.remove(o.m); }
@@ -1050,10 +1404,13 @@ let inputX = 0, inputZ = 0;
 addEventListener('keydown', e => {
   keys[e.code] = true;
   if (S.mode === 'dialog' && (e.code === 'Space' || e.code === 'Enter')) { nextLine(); e.preventDefault(); return; }
+  if (S.mode === 'gear') { if (e.code === 'Escape') closeGear(); return; }
   if (S.mode !== 'play') return;
-  if (e.code === 'KeyQ' || e.code === 'KeyJ') useSkill(1);
-  if (e.code === 'KeyE' || e.code === 'KeyK') useSkill(2);
-  if (e.code === 'KeyR' || e.code === 'Tab' || e.code === 'KeyL') { cycleSwap(); e.preventDefault(); }
+  if (e.code === 'KeyQ') useSkill(1);
+  if (e.code === 'KeyW') useSkill(2);
+  if (e.code === 'KeyE') useSkill(3);
+  if (e.code === 'KeyR') useSkill(4);
+  if (e.code === 'KeyB') { cycleSwap(); e.preventDefault(); }
   if (e.code === 'Digit1') switchHero(0, false);
   if (e.code === 'Digit2') switchHero(1, false);
   if (e.code === 'Digit3') switchHero(2, false);
@@ -1083,20 +1440,32 @@ const bindBtn = (id, fn) => {
   el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); fn(); });
   el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
 };
-bindBtn('s1', () => useSkill(1)); bindBtn('s2', () => useSkill(2)); bindBtn('sw', cycleSwap);
+bindBtn('s1', () => useSkill(1)); bindBtn('s2', () => useSkill(2)); bindBtn('s3', () => useSkill(3)); bindBtn('s4', () => useSkill(4)); bindBtn('sw', cycleSwap); bindBtn('bag', openGear);
 addEventListener('contextmenu', e => e.preventDefault());
 
 // ================= HUD UPDATE =================
-const btnEls = ['s1', 's2', 'sw'].map(id => ({ el: $(id), cd: $(id).querySelector('.cd'), cs: $(id).querySelector('.cs'), nm: $(id).querySelector('.nm') }));
-function updSkillLabels() { const d = activeHero().def; btnEls[0].nm.textContent = d.s1.name; btnEls[1].nm.textContent = d.s2.name; btnEls[0].el.style.borderColor = btnEls[1].el.style.borderColor = d.color; btnEls[0].el.setAttribute('aria-label', `${d.s1.name}, hồi chiêu ${d.s1.cd} giây`); btnEls[1].el.setAttribute('aria-label', `${d.s2.name}, hồi chiêu ${d.s2.cd} giây`); $('hint').textContent = d.id === 'giong' ? 'Giữ khoảng cách áp sát để chém · WASD / Q / E / R / 1-2-3' : d.id === 'nothan' ? 'Tự động bắn mục tiêu gần nhất · WASD / Q / E / R / 1-2-3' : 'Tự động niệm pháp gần nhất · WASD / Q / E / R / 1-2-3'; }
-let lastObj = '';
-function setCd(b, v, max) { b.cd.style.height = (v > 0 ? v / max * 100 : 0) + '%'; b.cs.textContent = v > 0 ? Math.ceil(v) : ''; }
-function updHUD() {
-  team.heroes.forEach((h, i) => { const c = cards[i]; c.el.classList.toggle('on', i === team.active); c.el.classList.toggle('dead', h.dead); c.bar.style.width = (h.hp / h.max * 100) + '%'; });
-  const H = activeHero();
-  setCd(btnEls[0], H.cd1, H.def.s1.cd * S.mods.cd); setCd(btnEls[1], H.cd2, H.def.s2.cd * S.mods.cd); setCd(btnEls[2], team.swapCd, 5 * S.mods.cd);
+  const btnEls = ['s1', 's2', 's3', 's4', 'sw'].map(id => ({ el: $(id), cd: $(id).querySelector('.cd'), cs: $(id).querySelector('.cs'), nm: $(id).querySelector('.nm'), rank: $(id).querySelector('.rank') }));
+  function updSkillLabels() {
+    const d = activeHero().def;
+    for (let i = 0; i < 4; i++) { const skill = d[`s${i + 1}`], rank = skillRank(d.id, i + 1); btnEls[i].nm.textContent = skill.name; btnEls[i].rank.textContent = `C${rank + 1}`; btnEls[i].el.style.borderColor = d.color; btnEls[i].el.setAttribute('aria-label', `${skill.name} cấp ${rank + 1} (${['Q', 'W', 'E', 'R'][i]}), hồi chiêu ${skill.cd} giây`); }
+    btnEls[4].el.setAttribute('aria-label', 'Đổi vai bằng phím B');
+    $('hint').textContent = `${d.name} · Di chuyển: mũi tên/IJKL · Kỹ năng: QWER · Đổi vai: B`;
+  }
+  let lastObj = '';
+  function setCd(b, v, max) { b.cd.style.height = (v > 0 ? v / max * 100 : 0) + '%'; b.cs.textContent = v > 0 ? Math.ceil(v) : ''; }
+  function updHUD() {
+  team.heroes.forEach((h, i) => { const c = cards[i]; c.el.classList.toggle('on', i === team.active); c.el.classList.toggle('dead', h.dead); c.bar.style.width = (h.hp / h.max * 100) + '%'; c.hp.textContent = `${Math.ceil(h.hp)}/${h.max}`; });
+  const H = activeHero(), gear = gearStats();
+  for (let i = 1; i <= 4; i++) setCd(btnEls[i - 1], H[`cd${i}`], H.def[`s${i}`].cd * S.mods.cd * Math.max(0.58, 1 - skillRank(H.def.id, i) * 0.04 - gear.cd));
+  setCd(btnEls[4], team.swapCd, 5 * S.mods.cd * Math.max(0.58, 1 - gear.cd));
+  $('shardCount').textContent = `${S.shards} mảnh`;
   $('xp').style.width = Math.min(100, S.xp / S.xpNeed * 100) + '%';
+  $('xpProgress').textContent = `${Math.floor(S.xp)} / ${S.xpNeed}`;
   $('lvT').textContent = S.level; $('ngT').textContent = S.ng; $('kT').textContent = S.kills;
+  const difficultyStars = Math.min(5, chapterIndex() + 1 + Math.floor(S.lit / 2));
+  $('stars').innerHTML = Array.from({ length: 5 }, (_, i) => `<i class="difficulty-star${i < difficultyStars ? ' is-on' : ''}"></i>`).join('');
+  $('stars').setAttribute('aria-label', `Độ khó ${difficultyStars} trên 5 sao`);
+  $('diffValue').textContent = `x${diffMult().toFixed(1)}`;
   let t, d;
   if (S.boss) { t = `Đối đầu · ${chapter().boss}`; d = 'Khiên bóng tối đang vỡ'; $('bossHp').style.width = Math.max(0, S.boss.hp / S.boss.max * 100) + '%'; }
   else if (S.target < 5) { const L = LANTERNS[S.target]; t = `${chapter().name} · ${S.lit}/5`; d = `Thắp ${L.name} — ${Math.round(Math.hypot(L.x - team.pos.x, L.z - team.pos.z))}m`; }
@@ -1138,21 +1507,21 @@ function showEnd(win) {
   $('eB').onclick = () => { $('end').style.display = 'none'; startNight(win ? (finalChapter ? 1 : S.ng + 1) : S.ng, win && !finalChapter); };
   $('end').style.display = 'flex'; $('hud').classList.add('dlgmode');
 }
-function clearArr(arr) { for (const o of arr) scene.remove(o.m || o.g); arr.length = 0; }
+function clearArr(arr) { for (const o of arr) scene.remove(o.m || o.g || o.mesh); arr.length = 0; }
 function startNight(ng, keep) {
-  clearArr(enemies); clearArr(pshots); clearArr(eshots); clearArr(gems); clearArr(parts); clearArr(fx); clearArr(skyLanterns);
+  clearArr(enemies); clearArr(pshots); clearArr(eshots); clearArr(gems); clearArr(gearDrops); clearArr(parts); clearArr(fx); clearArr(skyLanterns);
   for (const m of orbMeshes) scene.remove(m); orbMeshes.length = 0;
   S.ng = Math.max(1, Math.min(CHAPTERS.length, ng)); S.lit = 0; S.target = 0; S.channel = 0; S.boss = null; S.bossSpawned = false; S.won = false; S.spawnT = 2; S.nightTime = 0;
   applyChapterTheme();
-  $('boss').style.display = 'none';
-  if (!keep) { S.level = 1; S.xp = 0; S.xpNeed = 12; S.mods = freshMods(); S.upLv = {}; S.kills = 0; for (const h of team.heroes) h.max = h.def.hp; }
+  $('boss').style.display = 'none'; $('gearOv').style.display = 'none';
+  if (!keep) { S.level = 1; S.xp = 0; S.xpNeed = 12; S.mods = freshMods(); S.upLv = {}; S.skillRanks = { giong: [0, 0, 0, 0], nothan: [0, 0, 0, 0], sontinh: [0, 0, 0, 0] }; S.kills = 0; S.inventory = []; S.equipped = { weapon: null, armor: null, charm: null }; S.shards = 0; for (const h of team.heroes) h.max = h.def.hp; }
   for (const [i, L] of LANTERNS.entries()) {
     L.lit = false; L.mat.color.setHex(0x5a1a14); L.mat.emissive.setHex(0x120404); L.flame.visible = false; L.light.intensity = 0;
     L.ringMat.color.setHex(0x66e0ff); L.ringMat.opacity = i === 0 ? 0.8 : 0.12; L.ring.scale.setScalar(9.5);
     L.ring.visible = i === 0; L.beacon.visible = i === 0; L.beaconMat.opacity = 0.12;
   }
   for (const lamp of districtLights) { lamp.light.intensity = 0; lamp.bulbMat.color.setHex(0x5a3218); lamp.bulbMat.emissive.setHex(0x120804); }
-  for (const h of team.heroes) { h.dead = false; h.hp = h.max; h.cd1 = h.cd2 = 0; h.model.visible = false; }
+  for (const h of team.heroes) { h.dead = false; h.hp = h.max; h.cd1 = h.cd2 = h.cd3 = h.cd4 = 0; h.model.visible = false; }
   team.active = 0; team.heroes[0].model.visible = true; team.pos.set(0, 0, 9); team.face = Math.PI; team.swapCd = 0; team.dashT = team.shieldT = team.kimquyT = 0;
   updSkillLabels(); updateWorldLight();
   $('title').querySelector('div').textContent = chapter().region;
@@ -1166,29 +1535,31 @@ function update(dt) {
   S.nightTime += dt;
   const H = activeHero(), D = H.def, M = S.mods;
   let mx = joy.x, mz = joy.y;
-  if (keys.KeyW || keys.ArrowUp) mz -= 1; if (keys.KeyS || keys.ArrowDown) mz += 1;
-  if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
+  if (keys.KeyI || keys.ArrowUp) mz -= 1; if (keys.KeyK || keys.ArrowDown) mz += 1;
+  if (keys.KeyJ || keys.ArrowLeft) mx -= 1; if (keys.KeyL || keys.ArrowRight) mx += 1;
   const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
   inputX = mx; inputZ = mz;
   const moving = ml > 0.08;
 
-  team.swapCd = Math.max(0, team.swapCd - dt); team.invT -= dt; team.shieldT -= dt; team.kimquyT -= dt; hurtFlash = Math.max(0, hurtFlash - dt);
-  for (const h of team.heroes) { h.cd1 = Math.max(0, h.cd1 - dt); h.cd2 = Math.max(0, h.cd2 - dt); if (h !== H && !h.dead) h.hp = Math.min(h.max, h.hp + 3 * dt); }
+  team.swapCd = Math.max(0, team.swapCd - dt); team.swingT = Math.max(0, team.swingT - dt); team.invT -= dt; team.shieldT -= dt; team.kimquyT -= dt; hurtFlash = Math.max(0, hurtFlash - dt);
+  const gear = gearStats();
+  for (const h of team.heroes) { for (let i = 1; i <= 4; i++) h[`cd${i}`] = Math.max(0, h[`cd${i}`] - dt); if (h !== H && !h.dead) h.hp = Math.min(h.max, h.hp + 3 * dt * (1 + gear.regen)); }
 
   if (team.dashT > 0) {
-    team.dashT -= dt; team.pos.addScaledVector(team.dashDir, 44 * dt);
+    const dashRank = skillRank('giong', 1);
+    team.dashT -= dt; team.pos.addScaledVector(team.dashDir, 44 * (1 + dashRank * 0.05) * dt);
     for (const e of enemies) {
       if (e.dead || team.dashHit.has(e)) continue;
       const dx = e.g.position.x - team.pos.x, dz = e.g.position.z - team.pos.z;
-      if (dx * dx + dz * dz < (e.r + 1.6) ** 2) { team.dashHit.add(e); hurtEnemy(e, 65 * M.dmg, dx, dz, 10); e.stun = Math.max(e.stun, 0.6); }
+      if (dx * dx + dz * dz < (e.r + 1.6) ** 2) { team.dashHit.add(e); hurtEnemy(e, 65 * M.dmg * S.mods.skill * (1 + gear.dmg + gear.skill) * (1 + dashRank * 0.16), dx, dz, 10); e.stun = Math.max(e.stun, 0.6); }
     }
     burst({ x: team.pos.x, y: 0.8, z: team.pos.z }, 0xff7a2f, 3, 3, 0.4, 0.2);
   } else if (moving) {
-    const sp = D.speed * M.speed; team.pos.x += mx * sp * dt; team.pos.z += mz * sp * dt;
+    const sp = D.speed * M.speed * (1 + gearStats().speed); team.pos.x += mx * sp * dt; team.pos.z += mz * sp * dt;
   }
   resolve(team.pos, 0.55);
 
-  const tgt = nearestEnemy(team.pos, D.id === 'giong' ? 4.6 : 24);
+  const tgt = nearestEnemy(team.pos, D.id === 'giong' ? 6.8 * (1 + gearStats().reach) : 24);
   let want = team.face;
   if (tgt) { team.aim.set(tgt.g.position.x - team.pos.x, 0, tgt.g.position.z - team.pos.z).normalize(); want = Math.atan2(team.aim.x, team.aim.z); }
   else if (moving) { team.aim.set(mx, 0, mz).normalize(); want = Math.atan2(mx, mz); }
@@ -1197,7 +1568,7 @@ function update(dt) {
   team.atkT -= dt;
   if (tgt && team.atkT <= 0 && team.dashT <= 0) {
     basicAttack(H, team.aim);
-    team.atkT = D.atk.rate * (D.id === 'nothan' && team.kimquyT > 0 ? 0.4 : 1) / M.rate;
+    team.atkT = D.atk.rate * (D.id === 'nothan' && team.kimquyT > 0 ? 0.4 : 1) / M.rate / (1 + gearStats().rate);
   }
   if (team.kimquyT > 0 && Math.random() < 0.3) burst({ x: team.pos.x, y: 1.5, z: team.pos.z }, 0xffd700, 1, 3, 0.4, 0.1);
 
@@ -1247,6 +1618,12 @@ function update(dt) {
           if (d < 9) { vx = -vx; vz = -vz; sp *= 1.1; }
           else if (d < 15) { const approachX = vx; vx = -vz; vz = approachX; sp *= 0.42; }
           if (e.atkT <= 0 && d < 23) { enemyShot(p.x, p.z, Math.atan2(dx, dz), 15, e.dmg, e.col, 0.3); e.atkT = 2.1 + Math.random() * 0.7; }
+        } else if (e.type === 'bat') {
+          if (d < 5) { vx = -vx; vz = -vz; sp *= 1.25; }
+          else if (d < 10) { const orbit = vx; vx = -vz; vz = orbit; sp *= 0.85; }
+          if (e.atkT <= 0 && d < 18) { const aim = Math.atan2(dx, dz); for (let k = -1; k <= 1; k++) enemyShot(p.x, p.z, aim + k * 0.17, 16, e.dmg, e.col, 0.28); e.atkT = 2.6; }
+        } else if (e.type === 'mimic' && d < e.r + 2 && e.atkT <= 0) {
+          ringFx(p, 3, e.col, 0.38); hurtPlayer(e.dmg); e.atkT = 2.1;
         } else if (e.type === 'fox') {
           if (e.pounceT > 0) {
             e.pounceT -= dt; vx = e.pounceDir.x; vz = e.pounceDir.z; sp *= 2.8;
@@ -1317,6 +1694,14 @@ function update(dt) {
     if (d < mag || g.pull) { g.pull = true; const sp = 18 * dt; p.x += dx / d * Math.min(d, sp); p.z += dz / d * Math.min(d, sp); }
     if (d < 0.9) { scene.remove(g.m); gems.splice(i, 1); addXP(g.val); if (S.mode !== 'play') return; }
   }
+  for (let i = gearDrops.length - 1; i >= 0; i--) {
+    const drop = gearDrops[i], p = drop.mesh.position;
+    drop.mesh.rotation.y += dt * 1.8; p.y = Math.sin(S.t * 3 + drop.phase) * 0.12;
+    if (Math.hypot(team.pos.x - p.x, team.pos.z - p.z) < 1.65) {
+      S.inventory.push(drop.item); scene.remove(drop.mesh); gearDrops.splice(i, 1);
+      popNum(team.pos, `NHẶT ${['THƯỜNG', 'HIẾM', 'HUYỀN THOẠI'][drop.item.quality - 1]} · ${drop.item.name.toUpperCase()}!`, 'big', 3.6);
+    }
+  }
 
   // lantern channeling
   if (S.target < 5) {
@@ -1356,7 +1741,7 @@ function updBoss(e, dt, dx, dz, d) {
     const pat = e.pi++ % (e.chapter === 0 ? 4 : 5); e.pt = ph2 ? 1.9 : 2.8;
     if (pat === 0) { const n = ph2 ? 24 : 16, off = Math.random(); for (let k = 0; k < n; k++) enemyShot(p.x, p.z, off + k / n * TAU, 10 + e.chapter, 12 + e.chapter * 2, e.col, 0.5); ringFx(p, 5, e.col, 0.4); }
     else if (pat === 1) { const base = Math.atan2(dx, dz); for (let k = -3; k <= 3; k++) enemyShot(p.x, p.z, base + k * 0.13, 17, 12 + e.chapter * 2, e.col, 0.42); if (ph2) setTimeout(() => { if (!e.dead && S.mode === 'play') for (let k = -4; k <= 4; k++) enemyShot(e.g.position.x, e.g.position.z, Math.atan2(team.pos.x - e.g.position.x, team.pos.z - e.g.position.z) + k * 0.1, 19, 12 + e.chapter * 2, e.col, 0.42); }, 450); }
-    else if (pat === 2) { for (let k = 0; k < (ph2 ? 5 : 3); k++) { const a = Math.random() * TAU, type = e.chapter === 0 ? (ph2 && k === 0 ? 'brute' : 'ghost') : e.chapter === 1 ? (k === 0 ? 'sentinel' : 'fox') : (k === 0 ? 'archer' : 'fox'); spawnEnemy(type, p.x + Math.cos(a) * 4, p.z + Math.sin(a) * 4); } }
+    else if (pat === 2) { for (let k = 0; k < (ph2 ? 5 : 3); k++) { const a = Math.random() * TAU, type = e.chapter === 0 ? (ph2 && k === 0 ? 'brute' : 'ghost') : e.chapter === 1 ? (k === 0 ? 'sentinel' : 'fox') : e.chapter === 2 ? (k === 0 ? 'fireknight' : 'archer') : e.chapter === 3 ? (k === 0 ? 'riverwitch' : 'fireknight') : (k === 0 ? 'riverwitch' : 'sentinel'); spawnEnemy(type, p.x + Math.cos(a) * 4, p.z + Math.sin(a) * 4); } }
     else if (pat === 3) { e.dashT = 0.6; e.dd.set(dx / d, 0, dz / d); ringFx(p, 4, e.col, 0.4); }
     else if (e.chapter === 1) { for (let k = -2; k <= 2; k++) { const x = team.pos.x + k * 2.2, z = team.pos.z + (k % 2 ? 2 : -2), delay = 0.12 * Math.abs(k); spikeFx(x, z, delay); setTimeout(() => { if (!e.dead && S.boss === e && S.mode === 'play' && Math.hypot(team.pos.x - x, team.pos.z - z) < 1.4) hurtPlayer(15); }, (0.28 + delay) * 1000); } ringFx(team.pos, 7, e.col, 0.55); }
     else { const base = Math.atan2(dx, dz); for (let k = -5; k <= 5; k++) enemyShot(p.x, p.z, base + k * 0.11, 20, 16, e.col, 0.38); ringFx(p, 7, e.col, 0.5); }
@@ -1377,6 +1762,13 @@ function cosmetic(dt) {
   team.walk += dt * (moving ? 12 : 0);
   const sw = moving ? Math.sin(team.walk) * 0.7 : 0;
   m.userData.legs[0].rotation.x = sw; m.userData.legs[1].rotation.x = -sw;
+  if (m.userData.weaponArm) {
+    const swingDuration = team.swingT > 0.27 ? 0.32 : 0.24;
+    const progress = team.swingT > 0 ? Math.max(0, Math.min(1, 1 - team.swingT / swingDuration)) : 0;
+    const strike = progress < 0.34 ? progress / 0.34 : Math.max(0, (1 - progress) / 0.66);
+    m.userData.weaponArm.rotation.x = -0.12 - strike * 1.45;
+    m.userData.weaponArm.rotation.z = -0.08 + strike * 0.72;
+  }
   m.position.y = moving ? Math.abs(Math.sin(team.walk)) * 0.12 : Math.sin(S.t * 2) * 0.03;
   m.visible = team.invT > 0 ? Math.floor(S.t * 30) % 2 === 0 : true;
   shield.visible = team.shieldT > 0; shield.scale.setScalar(1.7 + Math.sin(S.t * 8) * 0.05);
